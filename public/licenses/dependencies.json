@@ -1,7 +1,7 @@
 [
   {
     "name": "@astrojs/compiler-binding",
-    "version": "0.5.2",
+    "version": "0.5.3",
     "license": "MIT",
     "repository": "git+https://github.com/withastro/compiler-rs.git",
     "noticeFiles": [
@@ -10,14 +10,14 @@
   },
   {
     "name": "@astrojs/compiler-binding-darwin-arm64",
-    "version": "0.5.2",
+    "version": "0.5.3",
     "license": "MIT",
     "repository": "git+https://github.com/withastro/compiler-rs.git",
     "noticeFiles": []
   },
   {
     "name": "@astrojs/compiler-rs",
-    "version": "0.5.2",
+    "version": "0.5.3",
     "license": "MIT",
     "repository": "git+https://github.com/withastro/compiler-rs.git",
     "noticeFiles": [
@@ -26,7 +26,7 @@
   },
   {
     "name": "@astrojs/internal-helpers",
-    "version": "0.13.0",
+    "version": "0.13.2",
     "license": "MIT",
     "repository": "git+https://github.com/withastro/astro.git",
     "noticeFiles": [
@@ -35,7 +35,7 @@
   },
   {
     "name": "@astrojs/markdown-satteri",
-    "version": "0.4.5",
+    "version": "0.4.10",
     "license": "MIT",
     "repository": "git+https://github.com/withastro/astro.git",
     "noticeFiles": [
@@ -44,7 +44,7 @@
   },
   {
     "name": "@astrojs/prism",
-    "version": "4.1.1",
+    "version": "4.1.2",
     "license": "MIT",
     "repository": "git+https://github.com/withastro/astro.git",
     "noticeFiles": [
@@ -54,6 +54,15 @@
   {
     "name": "@astrojs/rss",
     "version": "4.0.19",
+    "license": "MIT",
+    "repository": "git+https://github.com/withastro/astro.git",
+    "noticeFiles": [
+      "LICENSE"
+    ]
+  },
+  {
+    "name": "@astrojs/runtime",
+    "version": "0.1.2",
     "license": "MIT",
     "repository": "git+https://github.com/withastro/astro.git",
     "noticeFiles": [
@@ -71,7 +80,16 @@
   },
   {
     "name": "@astrojs/telemetry",
-    "version": "3.4.1",
+    "version": "3.4.2",
+    "license": "MIT",
+    "repository": "git+https://github.com/withastro/astro.git",
+    "noticeFiles": [
+      "LICENSE"
+    ]
+  },
+  {
+    "name": "@astrojs/vite-plugin-astro",
+    "version": "0.1.3",
     "license": "MIT",
     "repository": "git+https://github.com/withastro/astro.git",
     "noticeFiles": [
@@ -116,7 +134,7 @@
   },
   {
     "name": "@bruits/satteri-darwin-arm64",
-    "version": "0.10.5",
+    "version": "0.11.7",
     "license": "MIT",
     "repository": "git+https://github.com/bruits/satteri.git",
     "noticeFiles": []
@@ -132,7 +150,7 @@
   },
   {
     "name": "@clack/core",
-    "version": "1.5.1",
+    "version": "1.6.0",
     "license": "MIT",
     "repository": "git+https://github.com/bombshell-dev/clack.git",
     "noticeFiles": [
@@ -141,7 +159,7 @@
   },
   {
     "name": "@clack/prompts",
-    "version": "1.8.1",
+    "version": "1.9.0",
     "license": "MIT",
     "repository": "git+https://github.com/bombshell-dev/clack.git",
     "noticeFiles": [
@@ -229,7 +247,7 @@
   },
   {
     "name": "@nodable/entities",
-    "version": "3.0.0",
+    "version": "3.1.0",
     "license": "MIT",
     "repository": "git+https://github.com/nodable/val-parsers.git",
     "noticeFiles": []
@@ -245,7 +263,7 @@
   },
   {
     "name": "@oxc-project/types",
-    "version": "0.155.0",
+    "version": "0.156.0",
     "license": "MIT",
     "repository": "git+https://github.com/oxc-project/oxc.git",
     "noticeFiles": [
@@ -272,7 +290,7 @@
   },
   {
     "name": "@rolldown/binding-darwin-arm64",
-    "version": "1.2.15",
+    "version": "1.2.19",
     "license": "MIT",
     "repository": "git+https://github.com/rolldown/rolldown.git",
     "noticeFiles": []
@@ -288,7 +306,7 @@
   },
   {
     "name": "@shikijs/core",
-    "version": "4.5.0",
+    "version": "4.6.0",
     "license": "MIT",
     "repository": "git+https://github.com/shikijs/shiki.git",
     "noticeFiles": [
@@ -297,7 +315,7 @@
   },
   {
     "name": "@shikijs/engine-javascript",
-    "version": "4.5.0",
+    "version": "4.6.0",
     "license": "MIT",
     "repository": "git+https://github.com/shikijs/shiki.git",
     "noticeFiles": [
@@ -306,7 +324,7 @@
   },
   {
     "name": "@shikijs/engine-oniguruma",
-    "version": "4.5.0",
+    "version": "4.6.0",
     "license": "MIT",
     "repository": "git+https://github.com/shikijs/shiki.git",
     "noticeFiles": [
@@ -315,7 +333,7 @@
   },
   {
     "name": "@shikijs/langs",
-    "version": "4.5.0",
+    "version": "4.6.0",
     "license": "MIT",
     "repository": "git+https://github.com/shikijs/shiki.git",
     "noticeFiles": [
@@ -324,7 +342,7 @@
   },
   {
     "name": "@shikijs/primitive",
-    "version": "4.5.0",
+    "version": "4.6.0",
     "license": "MIT",
     "repository": "git+https://github.com/shikijs/shiki.git",
     "noticeFiles": [
@@ -333,7 +351,7 @@
   },
   {
     "name": "@shikijs/themes",
-    "version": "4.5.0",
+    "version": "4.6.0",
     "license": "MIT",
     "repository": "git+https://github.com/shikijs/shiki.git",
     "noticeFiles": [
@@ -342,7 +360,7 @@
   },
   {
     "name": "@shikijs/types",
-    "version": "4.5.0",
+    "version": "4.6.0",
     "license": "MIT",
     "repository": "git+https://github.com/shikijs/shiki.git",
     "noticeFiles": [
@@ -423,7 +441,7 @@
   },
   {
     "name": "@types/estree",
-    "version": "1.0.9",
+    "version": "1.0.11",
     "license": "MIT",
     "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
     "noticeFiles": [
@@ -556,9 +574,34 @@
   },
   {
     "name": "astro",
-    "version": "7.4.2",
+    "version": "7.4.13",
     "license": "MIT",
     "repository": "git+https://github.com/withastro/astro.git",
+    "noticeFiles": [
+      "LICENSE"
+    ]
+  },
+  {
+    "name": "@oxc-project/types",
+    "version": "0.160.0",
+    "license": "MIT",
+    "repository": "git+https://github.com/oxc-project/oxc.git",
+    "noticeFiles": [
+      "LICENSE"
+    ]
+  },
+  {
+    "name": "@rolldown/binding-darwin-arm64",
+    "version": "1.3.4",
+    "license": "MIT",
+    "repository": "git+https://github.com/rolldown/rolldown.git",
+    "noticeFiles": []
+  },
+  {
+    "name": "rolldown",
+    "version": "1.3.4",
+    "license": "MIT",
+    "repository": "git+https://github.com/rolldown/rolldown.git",
     "noticeFiles": [
       "LICENSE"
     ]
@@ -626,7 +669,7 @@
   },
   {
     "name": "ci-info",
-    "version": "4.4.0",
+    "version": "4.5.0",
     "license": "MIT",
     "repository": "github:watson/ci-info",
     "noticeFiles": [
@@ -671,7 +714,7 @@
   },
   {
     "name": "cookie",
-    "version": "2.0.1",
+    "version": "2.0.2",
     "license": "MIT",
     "repository": "jshttp/cookie",
     "noticeFiles": [
@@ -895,15 +938,6 @@
     ]
   },
   {
-    "name": "eventemitter3",
-    "version": "5.0.4",
-    "license": "MIT",
-    "repository": "git://github.com/primus/eventemitter3.git",
-    "noticeFiles": [
-      "LICENSE"
-    ]
-  },
-  {
     "name": "exifr",
     "version": "7.1.3",
     "license": "MIT",
@@ -950,7 +984,7 @@
   },
   {
     "name": "fast-xml-builder",
-    "version": "1.3.1",
+    "version": "1.3.2",
     "license": "MIT",
     "repository": "git+https://github.com/NaturalIntelligence/fast-xml-builder.git",
     "noticeFiles": [
@@ -959,7 +993,7 @@
   },
   {
     "name": "fast-xml-parser",
-    "version": "5.11.1",
+    "version": "5.12.1",
     "license": "MIT",
     "repository": "git+https://github.com/NaturalIntelligence/fast-xml-parser.git",
     "noticeFiles": [
@@ -1058,7 +1092,7 @@
   },
   {
     "name": "hast-util-to-html",
-    "version": "9.0.5",
+    "version": "9.0.7",
     "license": "MIT",
     "repository": "syntax-tree/hast-util-to-html",
     "noticeFiles": [
@@ -1148,7 +1182,7 @@
   },
   {
     "name": "is-unsafe",
-    "version": "2.0.2",
+    "version": "2.0.3",
     "license": "MIT",
     "repository": "https://github.com/NaturalIntelligence/is-unsafe",
     "noticeFiles": [
@@ -1218,7 +1252,7 @@
   },
   {
     "name": "lru-cache",
-    "version": "11.5.2",
+    "version": "11.5.3",
     "license": "BlueOak-1.0.0",
     "repository": "git+ssh://git@github.com/isaacs/node-lru-cache.git",
     "noticeFiles": [
@@ -1245,7 +1279,7 @@
   },
   {
     "name": "mdast-util-to-hast",
-    "version": "13.2.1",
+    "version": "13.2.2",
     "license": "MIT",
     "repository": "syntax-tree/mdast-util-to-hast",
     "noticeFiles": [
@@ -1307,6 +1341,15 @@
     ]
   },
   {
+    "name": "mri",
+    "version": "1.2.0",
+    "license": "MIT",
+    "repository": "lukeed/mri",
+    "noticeFiles": [
+      "license.md"
+    ]
+  },
+  {
     "name": "mrmime",
     "version": "2.0.1",
     "license": "MIT",
@@ -1326,7 +1369,7 @@
   },
   {
     "name": "neotraverse",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "license": "MIT",
     "repository": "https://github.com/PuruVJ/neotraverse.git",
     "noticeFiles": [
@@ -1425,18 +1468,9 @@
   },
   {
     "name": "p-queue",
-    "version": "9.3.5",
+    "version": "10.0.0",
     "license": "MIT",
     "repository": "sindresorhus/p-queue",
-    "noticeFiles": [
-      "license"
-    ]
-  },
-  {
-    "name": "p-timeout",
-    "version": "7.0.2",
-    "license": "MIT",
-    "repository": "sindresorhus/p-timeout",
     "noticeFiles": [
       "license"
     ]
@@ -1513,7 +1547,7 @@
   },
   {
     "name": "postcss",
-    "version": "8.5.32",
+    "version": "8.5.33",
     "license": "MIT",
     "repository": "postcss/postcss",
     "noticeFiles": [
@@ -1628,7 +1662,7 @@
   },
   {
     "name": "rolldown",
-    "version": "1.2.15",
+    "version": "1.2.19",
     "license": "MIT",
     "repository": "git+https://github.com/rolldown/rolldown.git",
     "noticeFiles": [
@@ -1646,7 +1680,7 @@
   },
   {
     "name": "satteri",
-    "version": "0.10.5",
+    "version": "0.11.7",
     "license": "MIT",
     "repository": "git+https://github.com/bruits/satteri.git",
     "noticeFiles": [
@@ -1691,7 +1725,7 @@
   },
   {
     "name": "shiki",
-    "version": "4.5.0",
+    "version": "4.6.0",
     "license": "MIT",
     "repository": "git+https://github.com/shikijs/shiki.git",
     "noticeFiles": [
@@ -1700,7 +1734,7 @@
   },
   {
     "name": "sisteransi",
-    "version": "1.0.5",
+    "version": "2.0.0",
     "license": "MIT",
     "repository": "https://github.com/terkelg/sisteransi",
     "noticeFiles": [
@@ -1763,7 +1797,7 @@
   },
   {
     "name": "stringify-entities",
-    "version": "4.0.4",
+    "version": "4.0.5",
     "license": "MIT",
     "repository": "wooorm/stringify-entities",
     "noticeFiles": [
@@ -1772,7 +1806,7 @@
   },
   {
     "name": "strnum",
-    "version": "2.4.2",
+    "version": "2.5.1",
     "license": "MIT",
     "repository": "https://github.com/NaturalIntelligence/strnum",
     "noticeFiles": [
@@ -1844,7 +1878,7 @@
   },
   {
     "name": "tinyps",
-    "version": "0.5.1",
+    "version": "0.5.2",
     "license": "MIT",
     "repository": "git+https://github.com/tinylibs/tinyps.git",
     "noticeFiles": [
@@ -1979,7 +2013,7 @@
   },
   {
     "name": "unstorage",
-    "version": "1.17.5",
+    "version": "1.17.6",
     "license": "MIT",
     "repository": "unjs/unstorage",
     "noticeFiles": [
@@ -2024,7 +2058,7 @@
   },
   {
     "name": "vfile-message",
-    "version": "4.0.3",
+    "version": "4.0.4",
     "license": "MIT",
     "repository": "vfile/vfile-message",
     "noticeFiles": [
@@ -2033,11 +2067,36 @@
   },
   {
     "name": "vite",
-    "version": "8.3.5",
+    "version": "8.4.0",
     "license": "MIT",
     "repository": "git+https://github.com/vitejs/vite.git",
     "noticeFiles": [
       "LICENSE.md"
+    ]
+  },
+  {
+    "name": "@oxc-project/types",
+    "version": "0.160.0",
+    "license": "MIT",
+    "repository": "git+https://github.com/oxc-project/oxc.git",
+    "noticeFiles": [
+      "LICENSE"
+    ]
+  },
+  {
+    "name": "@rolldown/binding-darwin-arm64",
+    "version": "1.3.4",
+    "license": "MIT",
+    "repository": "git+https://github.com/rolldown/rolldown.git",
+    "noticeFiles": []
+  },
+  {
+    "name": "rolldown",
+    "version": "1.3.4",
+    "license": "MIT",
+    "repository": "git+https://github.com/rolldown/rolldown.git",
+    "noticeFiles": [
+      "LICENSE"
     ]
   },
   {
@@ -2083,15 +2142,6 @@
     "repository": "github:eemeli/yaml",
     "noticeFiles": [
       "LICENSE"
-    ]
-  },
-  {
-    "name": "yargs-parser",
-    "version": "22.0.0",
-    "license": "ISC",
-    "repository": "https://github.com/yargs/yargs-parser.git",
-    "noticeFiles": [
-      "LICENSE.txt"
     ]
   },
   {

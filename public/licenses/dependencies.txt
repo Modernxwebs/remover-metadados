@@ -7,7 +7,7 @@ Native codec and separate HEIC notices are in adjacent files and source/.
 Upstream copyright and license notices are preserved verbatim below.
 
 ========================================================================
-@astrojs/compiler-binding 0.5.2
+@astrojs/compiler-binding 0.5.3
 License: MIT
 Source: git+https://github.com/withastro/compiler-rs.git
 
@@ -36,12 +36,12 @@ SOFTWARE.
 
 
 ========================================================================
-@astrojs/compiler-binding-darwin-arm64 0.5.2
+@astrojs/compiler-binding-darwin-arm64 0.5.3
 License: MIT
 Source: git+https://github.com/withastro/compiler-rs.git
 
 ========================================================================
-@astrojs/compiler-rs 0.5.2
+@astrojs/compiler-rs 0.5.3
 License: MIT
 Source: git+https://github.com/withastro/compiler-rs.git
 
@@ -70,7 +70,7 @@ SOFTWARE.
 
 
 ========================================================================
-@astrojs/internal-helpers 0.13.0
+@astrojs/internal-helpers 0.13.2
 License: MIT
 Source: git+https://github.com/withastro/astro.git
 
@@ -137,7 +137,7 @@ SOFTWARE.
 
 
 ========================================================================
-@astrojs/markdown-satteri 0.4.5
+@astrojs/markdown-satteri 0.4.10
 License: MIT
 Source: git+https://github.com/withastro/astro.git
 
@@ -204,7 +204,7 @@ SOFTWARE.
 
 
 ========================================================================
-@astrojs/prism 4.1.1
+@astrojs/prism 4.1.2
 License: MIT
 Source: git+https://github.com/withastro/astro.git
 
@@ -338,6 +338,73 @@ SOFTWARE.
 
 
 ========================================================================
+@astrojs/runtime 0.1.2
+License: MIT
+Source: git+https://github.com/withastro/astro.git
+
+--- LICENSE ---
+MIT License
+
+Copyright (c) 2021 Fred K. Schott
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+"""
+This license applies to parts of the `packages/create-astro` and `packages/astro` subdirectories originating from the https://github.com/sveltejs/kit repository:
+
+Copyright (c) 2020 [these people](https://github.com/sveltejs/kit/graphs/contributors)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+"""
+
+"""
+This license applies to parts of the `packages/create-astro` and `packages/astro` subdirectories originating from the https://github.com/vitejs/vite repository:
+
+MIT License
+
+Copyright (c) 2019-present, Yuxi (Evan) You and Vite contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+"""
+
+
+========================================================================
 @astrojs/sitemap 3.7.4
 License: MIT
 Source: git+https://github.com/withastro/astro.git
@@ -405,7 +472,74 @@ SOFTWARE.
 
 
 ========================================================================
-@astrojs/telemetry 3.4.1
+@astrojs/telemetry 3.4.2
+License: MIT
+Source: git+https://github.com/withastro/astro.git
+
+--- LICENSE ---
+MIT License
+
+Copyright (c) 2021 Fred K. Schott
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+"""
+This license applies to parts of the `packages/create-astro` and `packages/astro` subdirectories originating from the https://github.com/sveltejs/kit repository:
+
+Copyright (c) 2020 [these people](https://github.com/sveltejs/kit/graphs/contributors)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+"""
+
+"""
+This license applies to parts of the `packages/create-astro` and `packages/astro` subdirectories originating from the https://github.com/vitejs/vite repository:
+
+MIT License
+
+Copyright (c) 2019-present, Yuxi (Evan) You and Vite contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+"""
+
+
+========================================================================
+@astrojs/vite-plugin-astro 0.1.3
 License: MIT
 Source: git+https://github.com/withastro/astro.git
 
@@ -589,7 +723,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ========================================================================
-@bruits/satteri-darwin-arm64 0.10.5
+@bruits/satteri-darwin-arm64 0.11.7
 License: MIT
 Source: git+https://github.com/bruits/satteri.git
 
@@ -623,7 +757,7 @@ SOFTWARE.
 
 
 ========================================================================
-@clack/core 1.5.1
+@clack/core 1.6.0
 License: MIT
 Source: git+https://github.com/bombshell-dev/clack.git
 
@@ -640,7 +774,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ========================================================================
-@clack/prompts 1.8.1
+@clack/prompts 1.9.0
 License: MIT
 Source: git+https://github.com/bombshell-dev/clack.git
 
@@ -1294,7 +1428,7 @@ Source: jamsinclair/jSquash
 
 
 ========================================================================
-@nodable/entities 3.0.0
+@nodable/entities 3.1.0
 License: MIT
 Source: git+https://github.com/nodable/val-parsers.git
 
@@ -1328,7 +1462,7 @@ SOFTWARE.
 
 
 ========================================================================
-@oxc-project/types 0.155.0
+@oxc-project/types 0.156.0
 License: MIT
 Source: git+https://github.com/oxc-project/oxc.git
 
@@ -1416,7 +1550,7 @@ SOFTWARE.
 
 
 ========================================================================
-@rolldown/binding-darwin-arm64 1.2.15
+@rolldown/binding-darwin-arm64 1.2.19
 License: MIT
 Source: git+https://github.com/rolldown/rolldown.git
 
@@ -1450,7 +1584,7 @@ SOFTWARE.
 
 
 ========================================================================
-@shikijs/core 4.5.0
+@shikijs/core 4.6.0
 License: MIT
 Source: git+https://github.com/shikijs/shiki.git
 
@@ -1480,7 +1614,7 @@ SOFTWARE.
 
 
 ========================================================================
-@shikijs/engine-javascript 4.5.0
+@shikijs/engine-javascript 4.6.0
 License: MIT
 Source: git+https://github.com/shikijs/shiki.git
 
@@ -1510,7 +1644,7 @@ SOFTWARE.
 
 
 ========================================================================
-@shikijs/engine-oniguruma 4.5.0
+@shikijs/engine-oniguruma 4.6.0
 License: MIT
 Source: git+https://github.com/shikijs/shiki.git
 
@@ -1540,7 +1674,7 @@ SOFTWARE.
 
 
 ========================================================================
-@shikijs/langs 4.5.0
+@shikijs/langs 4.6.0
 License: MIT
 Source: git+https://github.com/shikijs/shiki.git
 
@@ -1570,7 +1704,7 @@ SOFTWARE.
 
 
 ========================================================================
-@shikijs/primitive 4.5.0
+@shikijs/primitive 4.6.0
 License: MIT
 Source: git+https://github.com/shikijs/shiki.git
 
@@ -1600,7 +1734,7 @@ SOFTWARE.
 
 
 ========================================================================
-@shikijs/themes 4.5.0
+@shikijs/themes 4.6.0
 License: MIT
 Source: git+https://github.com/shikijs/shiki.git
 
@@ -1630,7 +1764,7 @@ SOFTWARE.
 
 
 ========================================================================
-@shikijs/types 4.5.0
+@shikijs/types 4.6.0
 License: MIT
 Source: git+https://github.com/shikijs/shiki.git
 
@@ -2582,7 +2716,7 @@ SOFTWARE.
 
 
 ========================================================================
-@types/estree 1.0.9
+@types/estree 1.0.11
 License: MIT
 Source: https://github.com/DefinitelyTyped/DefinitelyTyped.git
 
@@ -3161,7 +3295,7 @@ limitations under the License.
 
 
 ========================================================================
-astro 7.4.2
+astro 7.4.13
 License: MIT
 Source: git+https://github.com/withastro/astro.git
 
@@ -3225,6 +3359,74 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 """
+
+
+========================================================================
+@oxc-project/types 0.160.0
+License: MIT
+Source: git+https://github.com/oxc-project/oxc.git
+
+--- LICENSE ---
+MIT License
+
+Copyright (c) 2024-present VoidZero Inc. & Contributors
+Copyright (c) 2023 Boshen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+========================================================================
+@rolldown/binding-darwin-arm64 1.3.4
+License: MIT
+Source: git+https://github.com/rolldown/rolldown.git
+
+========================================================================
+rolldown 1.3.4
+License: MIT
+Source: git+https://github.com/rolldown/rolldown.git
+
+--- LICENSE ---
+MIT License
+
+Copyright (c) 2024-present VoidZero Inc. & Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+end of terms and conditions
+
+The licenses of externally maintained libraries from which parts of the Software is derived are listed [here](https://github.com/rolldown/rolldown/blob/main/THIRD-PARTY-LICENSE).
 
 
 ========================================================================
@@ -3591,7 +3793,7 @@ THE SOFTWARE.
 
 
 ========================================================================
-ci-info 4.4.0
+ci-info 4.5.0
 License: MIT
 Source: github:watson/ci-info
 
@@ -3760,7 +3962,7 @@ software or this license, under any kind of legal claim.***
 
 
 ========================================================================
-cookie 2.0.1
+cookie 2.0.2
 License: MIT
 Source: jshttp/cookie
 
@@ -4701,35 +4903,6 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ========================================================================
-eventemitter3 5.0.4
-License: MIT
-Source: git://github.com/primus/eventemitter3.git
-
---- LICENSE ---
-The MIT License (MIT)
-
-Copyright (c) 2014 Arnout Kazemier
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-
-========================================================================
 exifr 7.1.3
 License: MIT
 Source: https://github.com/MikeKovarik/exifr.git
@@ -4878,7 +5051,7 @@ SOFTWARE.
 
 
 ========================================================================
-fast-xml-builder 1.3.1
+fast-xml-builder 1.3.2
 License: MIT
 Source: git+https://github.com/NaturalIntelligence/fast-xml-builder.git
 
@@ -4907,7 +5080,7 @@ SOFTWARE.
 
 
 ========================================================================
-fast-xml-parser 5.11.1
+fast-xml-parser 5.12.1
 License: MIT
 Source: git+https://github.com/NaturalIntelligence/fast-xml-parser.git
 
@@ -5260,7 +5433,7 @@ SOFTWARE.
 
 
 ========================================================================
-hast-util-to-html 9.0.5
+hast-util-to-html 9.0.7
 License: MIT
 Source: syntax-tree/hast-util-to-html
 
@@ -5508,7 +5681,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ========================================================================
-is-unsafe 2.0.2
+is-unsafe 2.0.3
 License: MIT
 Source: https://github.com/NaturalIntelligence/is-unsafe
 
@@ -7036,7 +7209,7 @@ defined by the Mozilla Public License, v. 2.0.
 
 
 ========================================================================
-lru-cache 11.5.2
+lru-cache 11.5.3
 License: BlueOak-1.0.0
 Source: git+ssh://git@github.com/isaacs/node-lru-cache.git
 
@@ -7143,14 +7316,14 @@ SOFTWARE.
 
 
 ========================================================================
-mdast-util-to-hast 13.2.1
+mdast-util-to-hast 13.2.2
 License: MIT
 Source: syntax-tree/mdast-util-to-hast
 
 --- license ---
 (The MIT License)
 
-Copyright (c) 2016 Titus Wormer <tituswormer@gmail.com>
+Copyright (c) Titus Wormer <tituswormer@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software and associated documentation files (the
@@ -7447,6 +7620,35 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ========================================================================
+mri 1.2.0
+License: MIT
+Source: lukeed/mri
+
+--- license.md ---
+The MIT License (MIT)
+
+Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+========================================================================
 mrmime 2.0.1
 License: MIT
 Source: lukeed/mrmime
@@ -7504,7 +7706,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ========================================================================
-neotraverse 1.0.1
+neotraverse 1.0.2
 License: MIT
 Source: https://github.com/PuruVJ/neotraverse.git
 
@@ -7897,26 +8099,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ========================================================================
-p-queue 9.3.5
+p-queue 10.0.0
 License: MIT
 Source: sindresorhus/p-queue
-
---- license ---
-MIT License
-
-Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-
-========================================================================
-p-timeout 7.0.2
-License: MIT
-Source: sindresorhus/p-timeout
 
 --- license ---
 MIT License
@@ -8123,7 +8308,7 @@ THE SOFTWARE.
 
 
 ========================================================================
-postcss 8.5.32
+postcss 8.5.33
 License: MIT
 Source: postcss/postcss
 
@@ -8501,7 +8686,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ========================================================================
-rolldown 1.2.15
+rolldown 1.2.19
 License: MIT
 Source: git+https://github.com/rolldown/rolldown.git
 
@@ -8563,7 +8748,7 @@ THE SOFTWARE.
 
 
 ========================================================================
-satteri 0.10.5
+satteri 0.11.7
 License: MIT
 Source: git+https://github.com/bruits/satteri.git
 
@@ -8905,7 +9090,7 @@ third-party archives.
 
 
 ========================================================================
-shiki 4.5.0
+shiki 4.6.0
 License: MIT
 Source: git+https://github.com/shikijs/shiki.git
 
@@ -8935,7 +9120,7 @@ SOFTWARE.
 
 
 ========================================================================
-sisteransi 1.0.5
+sisteransi 2.0.0
 License: MIT
 Source: https://github.com/terkelg/sisteransi
 
@@ -9178,14 +9363,14 @@ IN THE SOFTWARE.
 
 
 ========================================================================
-stringify-entities 4.0.4
+stringify-entities 4.0.5
 License: MIT
 Source: wooorm/stringify-entities
 
 --- license ---
 (The MIT License)
 
-Copyright (c) 2015 Titus Wormer <mailto:tituswormer@gmail.com>
+Copyright (c) Titus Wormer <mailto:tituswormer@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software and associated documentation files (the
@@ -9208,7 +9393,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ========================================================================
-strnum 2.4.2
+strnum 2.5.1
 License: MIT
 Source: https://github.com/NaturalIntelligence/strnum
 
@@ -9440,7 +9625,7 @@ SOFTWARE.
 
 
 ========================================================================
-tinyps 0.5.1
+tinyps 0.5.2
 License: MIT
 Source: git+https://github.com/tinylibs/tinyps.git
 
@@ -9895,7 +10080,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ========================================================================
-unstorage 1.17.5
+unstorage 1.17.6
 License: MIT
 Source: unjs/unstorage
 
@@ -10043,7 +10228,7 @@ THE SOFTWARE.
 
 
 ========================================================================
-vfile-message 4.0.3
+vfile-message 4.0.4
 License: MIT
 Source: vfile/vfile-message
 
@@ -10073,7 +10258,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ========================================================================
-vite 8.3.5
+vite 8.4.0
 License: MIT
 Source: git+https://github.com/vitejs/vite.git
 
@@ -10401,6 +10586,33 @@ Repository: https://github.com/cacjs/cac
 > The MIT License (MIT)
 > 
 > Copyright (c) EGOIST <0x142857@gmail.com> (https://github.com/egoist)
+> 
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+> 
+> The above copyright notice and this permission notice shall be included in
+> all copies or substantial portions of the Software.
+> 
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+> THE SOFTWARE.
+> 
+> ---
+> 
+> src/mri.ts is forked from mri (https://github.com/lukeed/mri),
+> distributed under the following license:
+> 
+> The MIT License (MIT)
+> 
+> Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com)
 > 
 > Permission is hereby granted, free of charge, to any person obtaining a copy
 > of this software and associated documentation files (the "Software"), to deal
@@ -12165,6 +12377,74 @@ Repository: https://github.com/sveltejs/zimmerframe
 
 
 ========================================================================
+@oxc-project/types 0.160.0
+License: MIT
+Source: git+https://github.com/oxc-project/oxc.git
+
+--- LICENSE ---
+MIT License
+
+Copyright (c) 2024-present VoidZero Inc. & Contributors
+Copyright (c) 2023 Boshen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+========================================================================
+@rolldown/binding-darwin-arm64 1.3.4
+License: MIT
+Source: git+https://github.com/rolldown/rolldown.git
+
+========================================================================
+rolldown 1.3.4
+License: MIT
+Source: git+https://github.com/rolldown/rolldown.git
+
+--- LICENSE ---
+MIT License
+
+Copyright (c) 2024-present VoidZero Inc. & Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+end of terms and conditions
+
+The licenses of externally maintained libraries from which parts of the Software is derived are listed [here](https://github.com/rolldown/rolldown/blob/main/THIRD-PARTY-LICENSE).
+
+
+========================================================================
 vitefu 1.1.3
 License: MIT
 Source: git+https://github.com/svitejs/vitefu.git
@@ -12483,28 +12763,6 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
-
-
-========================================================================
-yargs-parser 22.0.0
-License: ISC
-Source: https://github.com/yargs/yargs-parser.git
-
---- LICENSE.txt ---
-Copyright (c) 2016, Contributors
-
-Permission to use, copy, modify, and/or distribute this software
-for any purpose with or without fee is hereby granted, provided
-that the above copyright notice and this permission notice
-appear in all copies.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
-WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES
-OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE
-LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES
-OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
-WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
-ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 
 ========================================================================
