@@ -184,7 +184,13 @@ try {
     rows.push({ format: ext, output: ext, verified: 'Synthetic package properties cleared; comment entry retained. Not a full document compatibility test.' });
   }
   // PDF standard fields versus custom properties and detached XMP bytes.
-  const pdf = await PDFDocument.create(); pdf.addPage(); pdf.setAuthor('Audit Test Author'); pdf.setTitle('Audit Test Title');
+  const pdf = await PDFDocument.create();
+  const pdfPage = pdf.addPage();
+  const pdfField = pdf.getForm().createTextField('reference');
+  pdfField.setText('Ref-103');
+  pdfField.addToPage(pdfPage);
+  pdf.setAuthor('Audit Test Author');
+  pdf.setTitle('Audit Test Title');
   const info = pdf.context.lookup(pdf.context.trailerInfo.Info);
   info.set(PDFName.of('CustomSecret'), PDFString.of('Audit Test Custom Secret'));
   const xmp = pdf.context.stream('<x:xmpmeta xmlns:x="adobe:ns:meta/">Audit Test XMP Author</x:xmpmeta>', { Type: 'Metadata', Subtype: 'XML' });
@@ -192,8 +198,22 @@ try {
   const pdfInput = path.join(dir, 'fixture.pdf'); await writeFile(pdfInput, await pdf.save());
   const pdfOut = await clean(pdfInput);
   const pdfTags = metadata(pdfOut.output);
+  const reopenedPdf = await PDFDocument.load(await readFile(pdfOut.output));
+  check('PDF: cleaned PDF reopens with page and form value intact', () => {
+    assert.equal(reopenedPdf.getPageCount(), 1);
+    assert.equal(reopenedPdf.getForm().getTextField('reference').getText(), 'Ref-103');
+  });
   check('PDF: standard author and title cleared', () => { assert.ok(!pdfTags['PDF:Author']); assert.ok(!pdfTags['PDF:Title']); });
   rows.push({ format: 'pdf', output: 'pdf', before: selectedTags(metadata(pdfInput)), after: selectedTags(pdfTags), customSecretRemains: pdfTags['PDF:CustomSecret'] === 'Audit Test Custom Secret', detachedXmpBytesRemain: (await readFile(pdfOut.output)).includes(Buffer.from('Audit Test XMP Author')) });
+
+  // Model the encryption trailer that must block the rewrite before serialization.
+  const protectedPdf = await PDFDocument.create();
+  protectedPdf.addPage();
+  protectedPdf.context.trailerInfo.Encrypt = protectedPdf.context.register(protectedPdf.context.obj({ Filter: 'Standard' }));
+  const protectedPdfInput = path.join(dir, 'protected.pdf');
+  await writeFile(protectedPdfInput, await protectedPdf.save());
+  await assert.rejects(clean(protectedPdfInput), /PDF_ENCRYPTED/);
+  checks.push('PDF: encryption trailer blocks cleaning and produces no download');
   // ID3 envelope around synthetic audio bytes: not an audio playback test.
   const audio = Buffer.from([0xff, 0xfb, 0x90, 0x64, 1, 2, 3, 4]);
   const id3 = Buffer.from([73, 68, 51, 3, 0, 0, 0, 0, 0, 0]);

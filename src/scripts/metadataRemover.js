@@ -351,38 +351,61 @@ function stripSvgMetadata(svgText) {
 
 // ─── PDF metadata stripper ─────────────────────────────────────────────────
 
+class PdfCleanupError extends Error {
+  constructor(code, cause) {
+    super(code, { cause });
+    this.code = code;
+  }
+}
+
+export function getPdfCleanupErrorMessage(error, lang) {
+  if (!(error instanceof PdfCleanupError)) return null;
+  if (error.code === 'PDF_ENCRYPTED') {
+    return lang === 'en'
+      ? 'This PDF is protected. Choose an unencrypted copy.'
+      : 'Este PDF é protegido. Selecione uma cópia sem criptografia.';
+  }
+  return lang === 'en'
+    ? 'Could not process this PDF. Choose a copy that opens in your PDF reader.'
+    : 'Não foi possível processar este PDF. Selecione uma cópia que abra no seu leitor de PDF.';
+}
+
 /**
  * Strip metadata from PDF using pdf-lib.
- * Clears Info dictionary fields and removes XMP streams.
+ * Clears standard Info fields and detaches catalog metadata references.
  * @param {ArrayBuffer} buffer
  * @returns {Promise<Uint8Array>}
  */
 async function stripPdfMetadata(buffer) {
-  const { PDFDocument, PDFName } = await import('pdf-lib');
-  const pdfDoc = await PDFDocument.load(new Uint8Array(buffer), { ignoreEncryption: true });
-
-  // Clear all Info dictionary fields
-  pdfDoc.setTitle('');
-  pdfDoc.setAuthor('');
-  pdfDoc.setSubject('');
-  pdfDoc.setKeywords([]);
-  pdfDoc.setProducer('');
-  pdfDoc.setCreator('');
-  pdfDoc.setCreationDate(new Date(0));
-  pdfDoc.setModificationDate(new Date(0));
-
-  // Remove XMP metadata and PieceInfo streams if present
+  const { PDFDocument, PDFName, EncryptedPDFError } = await import('pdf-lib');
   try {
-    const catalog = pdfDoc.context.lookup(pdfDoc.context.trailerInfo.Root);
-    if (catalog && typeof catalog.delete === 'function' && typeof PDFName?.of === 'function') {
-      catalog.delete(PDFName.of('Metadata'));
-      catalog.delete(PDFName.of('PieceInfo'));
-    }
-  } catch (err) {
-    console.warn('Could not remove PDF catalog metadata stream:', err);
-  }
+    // pdf-lib cannot decrypt PDFs, including PDFs with an empty open password.
+    const pdfDoc = await PDFDocument.load(buffer, {
+      throwOnInvalidObject: true,
+      updateMetadata: false,
+    });
+    if (pdfDoc.context.trailerInfo.Encrypt) throw new EncryptedPDFError();
+    if (pdfDoc.getPageCount() === 0) throw new Error('PDF has no readable pages');
 
-  return pdfDoc.save();
+    pdfDoc.setTitle('');
+    pdfDoc.setAuthor('');
+    pdfDoc.setSubject('');
+    pdfDoc.setKeywords([]);
+    pdfDoc.setProducer('');
+    pdfDoc.setCreator('');
+    pdfDoc.setCreationDate(new Date(0));
+    pdfDoc.setModificationDate(new Date(0));
+    pdfDoc.catalog.delete(PDFName.of('Metadata'));
+    pdfDoc.catalog.delete(PDFName.of('PieceInfo'));
+
+    // Preserve the existing form appearances during the metadata-only rewrite.
+    return await pdfDoc.save({ updateFieldAppearances: false });
+  } catch (error) {
+    // pdf-lib's compiled Error subclasses can lose their prototype.
+    const encrypted = error instanceof EncryptedPDFError || error?.message === new EncryptedPDFError().message;
+    const code = encrypted ? 'PDF_ENCRYPTED' : 'PDF_PROCESSING_FAILED';
+    throw new PdfCleanupError(code, error);
+  }
 }
 
 // ─── DOCX / XLSX / PPTX / ODT / ODS / ODP (Office Open XML & ODF) ───────────

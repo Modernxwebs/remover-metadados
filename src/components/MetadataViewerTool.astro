@@ -1740,7 +1740,7 @@ const t = isEn
 <!-- ── Client Script for Metadata Viewer ──────────────────── -->
 <script type="module">
   import { inspectFileMetadata, toDms, formatBytes } from '/src/scripts/metadataViewer.js';
-  import { removeMetadata, downloadBlob, isImageFile } from '/src/scripts/metadataRemover.js';
+  import { removeMetadata, downloadBlob, isImageFile, getPdfCleanupErrorMessage } from '/src/scripts/metadataRemover.js';
   import { escapeHtml } from '/src/scripts/html.js';
 
   const toolContainer  = document.getElementById('metadata-viewer-tool');
@@ -2452,8 +2452,9 @@ const t = isEn
         quickCleanBtn.disabled = false;
       }, 3500);
     } catch (err) {
-      alert('Error cleaning metadata: ' + err.message);
-      if (quickCleanText) quickCleanText.textContent = 'Error cleaning metadata';
+      const pdfError = getPdfCleanupErrorMessage(err, currentLang);
+      alert(pdfError || 'Error cleaning metadata: ' + err.message);
+      if (quickCleanText) quickCleanText.textContent = pdfError ? t.cleanBtnText : 'Error cleaning metadata';
       quickCleanBtn.disabled = false;
     }
   });

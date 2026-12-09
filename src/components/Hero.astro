@@ -107,6 +107,7 @@ const t = isEn
 
 <section
   id="hero-section"
+  data-lang={currentLocale}
   data-i18n={JSON.stringify(t)}
   style="
     min-height: calc(100vh - var(--header-h, 77px));
@@ -270,7 +271,7 @@ const t = isEn
 </section>
 
 <script type="module">
-  import { removeMetadata, bundleAsZip, downloadBlob, isImageFile } from '/src/scripts/metadataRemover.js';
+  import { removeMetadata, bundleAsZip, downloadBlob, isImageFile, getPdfCleanupErrorMessage } from '/src/scripts/metadataRemover.js';
   import { escapeHtml } from '/src/scripts/html.js';
 
   const heroSection         = document.getElementById('hero-section');
@@ -302,7 +303,7 @@ const t = isEn
   /** @type {string} */
   let currentGlobalFormat = 'original';
 
-  /** @type {Map<string, { file: File, status: string, format: string, result: null | { blob: Blob, filename: string, files?: Array<{ blob: Blob, filename: string }> } }>} */
+  /** @type {Map<string, { file: File, status: string, format: string, errorMessage?: string | null, result: null | { blob: Blob, filename: string, files?: Array<{ blob: Blob, filename: string }> } }>} */
   const fileMap = new Map();
 
   function fmt(b) {
@@ -320,17 +321,9 @@ const t = isEn
 
   function updateMainButton() {
     const allEntries = [...fileMap.values()];
-    const totalCount = allEntries.length;
     const waitingCount = allEntries.filter(e => e.status === 'waiting').length;
     const processingCount = allEntries.filter(e => e.status === 'processing').length;
     const doneEntries = allEntries.filter(e => e.status === 'done' && e.result);
-
-    if (totalCount === 0) {
-      buttonMode = 'process';
-      processAllBtn.disabled = true;
-      processAllBtn.innerHTML = t.processBtn || 'Remover metadados';
-      return;
-    }
 
     if (processingCount > 0) {
       buttonMode = 'processing';
@@ -339,22 +332,19 @@ const t = isEn
       return;
     }
 
-    if (waitingCount > 0) {
+    if (waitingCount > 0 || doneEntries.length === 0) {
       buttonMode = 'process';
-      processAllBtn.disabled = false;
+      processAllBtn.disabled = waitingCount === 0;
       processAllBtn.innerHTML = t.processBtn || 'Remover metadados';
       return;
     }
 
-    // All files are finished — convert directly into download button with clear descriptive text!
-    if (doneEntries.length > 0) {
-      buttonMode = 'download';
-      processAllBtn.disabled = false;
-      if (doneEntries.length === 1) {
-        processAllBtn.innerHTML = `${downloadIconSvg} ${t.downloadSingle || 'Baixar arquivo limpo'}`;
-      } else {
-        processAllBtn.innerHTML = `${downloadIconSvg} ${t.downloadZip || 'Baixar todos (.zip)'}`;
-      }
+    buttonMode = 'download';
+    processAllBtn.disabled = false;
+    if (doneEntries.length === 1) {
+      processAllBtn.innerHTML = `${downloadIconSvg} ${t.downloadSingle || 'Baixar arquivo limpo'}`;
+    } else {
+      processAllBtn.innerHTML = `${downloadIconSvg} ${t.downloadZip || 'Baixar todos (.zip)'}`;
     }
   }
 
@@ -406,7 +396,7 @@ const t = isEn
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>`;
       } else if (entry.status === 'error') {
-        statusHtml = `<span class="file-status-text status-error">${t.statusError || 'Erro'}</span>`;
+        statusHtml = `<span class="file-status-text status-error" role="status">${escapeHtml(entry.errorMessage || t.statusError || 'Erro')}</span>`;
         actionHtml = `
           <button class="btn-icon remove-btn" data-id="${escapeHtml(id)}" type="button" aria-label="${t.removeFileAria || 'Remove file from list'}" title="${t.removeFileAria || 'Remove file from list'}">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -520,6 +510,8 @@ const t = isEn
       });
     } catch (err) {
       console.error(err);
+      entry.result = null;
+      entry.errorMessage = getPdfCleanupErrorMessage(err, heroSection?.dataset.lang);
       entry.status = 'error';
       // ⚠️ Event: processing error
       track('metadata_error', {
@@ -957,6 +949,12 @@ const t = isEn
     align-items: center;
     gap: 0.75rem;
     flex-shrink: 0;
+  }
+
+  #file-cards :global(.status-error) {
+    display: inline-block;
+    flex-shrink: 1;
+    max-width: min(100%, 16rem);
   }
 
   @media (max-width: 640px) {
