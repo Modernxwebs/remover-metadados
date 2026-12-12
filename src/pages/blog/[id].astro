@@ -5,6 +5,7 @@ import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import BlogToc from '../../components/BlogToc.astro';
+import BlogFaq from '../../components/BlogFaq.astro';
 import BlogShare from '../../components/BlogShare.astro';
 import BlogAuthor from '../../components/BlogAuthor.astro';
 import BlogCta from '../../components/BlogCta.astro';
@@ -25,6 +26,9 @@ interface Props {
 const { post } = Astro.props;
 const { data, id } = post;
 const { Content, headings } = await render(post);
+const tocHeadings = data.faq
+  ? [...headings, { depth: 2, slug: 'faq', text: data.faq.heading }]
+  : headings;
 
 const canonicalUrl = `https://remover-metadados.com/blog/${id}/`;
 const pageTitle = data.seoTitle || `${data.title} | Blog Remover Metadados`;
@@ -220,11 +224,12 @@ const blogPostingSchema = {
       <!-- Post Body Layout -->
       <div class="post-body-layout">
         <!-- Table of Contents -->
-        <BlogToc headings={headings} isEn={false} />
+        <BlogToc headings={tocHeadings} isEn={false} />
 
         <!-- Article Content -->
         <article class="post-content">
           <Content />
+          {data.faq && <BlogFaq faq={data.faq} canonicalUrl={canonicalUrl} lang="pt-BR" />}
         </article>
 
         <!-- Social Share Bar -->

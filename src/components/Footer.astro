@@ -113,6 +113,10 @@ const contactUrl = isEn ? '/en/contact/' : '/contato/';
             ? 'Application code: MIT. Brand and editorial content reserved.'
             : 'Código da aplicação: MIT. Marca e conteúdo editorial reservados.'}
         </span>
+        <span class="footer-subtext">
+          {isEn ? 'Website by' : 'Site desenvolvido por'}
+          <a href="https://modernxwebs.com/" class="footer-credit-link">Modern X Webs</a>
+        </span>
       </div>
       <div class="footer-bottom-right">
         <span class="footer-pill-notice">
@@ -326,6 +330,13 @@ const contactUrl = isEn ? '/en/contact/' : '/contato/';
   .footer-subtext {
     font-size: 0.78rem;
     color: var(--text-muted);
+  }
+
+  .footer-credit-link {
+    color: var(--text);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
   }
 
   .footer-pill-notice {

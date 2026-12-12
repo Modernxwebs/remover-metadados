@@ -1,0 +1,52 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  faq: NonNullable<CollectionEntry<'blog'>['data']['faq']>;
+  canonicalUrl: string;
+  lang: 'pt-BR' | 'en';
+}
+
+const { faq, canonicalUrl, lang } = Astro.props;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  '@id': `${canonicalUrl}#faq`,
+  'url': `${canonicalUrl}#faq`,
+  'inLanguage': lang,
+  'isPartOf': { '@id': `${canonicalUrl}#webpage` },
+  'mainEntity': faq.items.map(({ question, answer }) => ({
+    '@type': 'Question',
+    'name': question,
+    'acceptedAnswer': { '@type': 'Answer', 'text': answer },
+  })),
+};
+---
+
+<section aria-labelledby="faq">
+  <h2 id="faq">{faq.heading}</h2>
+  {faq.items.map(({ question, answer }) => (
+    <details>
+      <summary>{question}</summary>
+      <p>{answer}</p>
+    </details>
+  ))}
+</section>
+
+<script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />
+
+<style>
+  details {
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    padding-block: 0.75rem;
+  }
+
+  details p {
+    margin-bottom: 1rem;
+  }
+</style>

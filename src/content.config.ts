@@ -26,6 +26,13 @@ const blog = defineCollection({
     coverAlt: z.string().optional(),
     translationId: z.string().optional(),
     relatedPosts: z.array(z.string()).default([]),
+    faq: z.object({
+      heading: z.string(),
+      items: z.array(z.object({
+        question: z.string(),
+        answer: z.string(),
+      })).min(1),
+    }).optional(),
   }),
 });
 
