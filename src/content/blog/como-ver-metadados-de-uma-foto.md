@@ -14,6 +14,7 @@ draft: false
 coverIcon: "camera"
 coverImage: "/images/blog/como-ver-metadados-de-uma-foto.jpg"
 coverAlt: "Ilustração moderna de celular e computador inspecionando metadados EXIF e localização em mapa com lupa"
+translationId: "how-to-view-photo-metadata"
 relatedPosts: ["o-que-sao-metadados-exif-guia-completo", "metadados-em-pdf-riscos-e-como-remover"]
 ---
 

@@ -14,7 +14,7 @@ const faqItems = [
   },
   {
     question: 'Quais campos foram confirmados no teste do PDF?',
-    answer: 'No PDF de teste publicado, ExifTool mostrou os campos Author, Title, Creator, Producer e Subject vazios após o processamento. O código também define Keywords como vazio e grava as datas de criação e modificação como 1º de janeiro de 1970; esses campos de data não são apagados e não foram verificados pelo teste publicado.',
+    answer: 'No PDF de teste publicado, ExifTool mostrou os campos Author, Title, Creator, Producer e Subject vazios após o processamento. O código também define Keywords como vazio e remove as entradas CreationDate e ModDate do dicionário Info quando presentes.',
   },
   {
     question: 'O que pode permanecer no PDF?',
@@ -259,7 +259,7 @@ const faqSchema = {
                 </div>
               </div>
             </div>
-            <p class="verification-note">O relatório foi gerado em 22/10/2026 com Chrome, ExifTool e pdf-lib. Os campos de data são definidos como 01/01/1970 pelo código, mas não foram verificados por esse teste. <a href="/verificacao/">Consulte o relatório completo, o método e as limitações.</a></p>
+            <p class="verification-note">Os resultados mais recentes e a data de execução estão registrados no relatório público. <a href="/verificacao/">Consulte o relatório completo, o método e as limitações.</a></p>
           </section>
 
           <!-- Why clean PDF metadata -->
@@ -384,12 +384,12 @@ const faqSchema = {
                   </tr>
                   <tr>
                     <td><strong>CreationDate e ModDate</strong></td>
-                    <td>O código define as duas datas como 01/01/1970; elas não são removidas.</td>
-                    <td><span class="table-badge-ok">Não verificado no teste</span></td>
+                    <td>O código remove as duas datas do dicionário Info quando presentes.</td>
+                    <td><span class="table-badge-ok">Verificado no teste atualizado</span></td>
                   </tr>
                   <tr>
-                    <td><strong>XMP e PieceInfo no catálogo</strong></td>
-                    <td>O código remove as referências do catálogo. Bytes XMP desvinculados permaneceram no teste.</td>
+                    <td><strong>XMP e PieceInfo no catálogo e páginas</strong></td>
+                    <td>O código remove as referências do catálogo e das páginas. Bytes XMP desvinculados podem permanecer no arquivo.</td>
                     <td><span class="table-badge-ok">Limite confirmado</span></td>
                   </tr>
                 </tbody>
@@ -496,7 +496,7 @@ const faqSchema = {
               </li>
               <li>
                 <span class="check-mark">✓</span>
-                <span>Datas são redefinidas para 01/01/1970, não apagadas</span>
+                <span>Remove CreationDate e ModDate do dicionário Info</span>
               </li>
               <li>
                 <span class="check-mark">!</span>

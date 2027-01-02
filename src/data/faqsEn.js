@@ -5,11 +5,11 @@
 export const faqsEn = [
   {
     q: "What is a metadata remover and how does it work?",
-    a: "A metadata remover is a privacy tool that inspects the binary structure of your files and strips hidden informational headers (such as EXIF, XMP, IPTC, and document author properties). Our metadata remover runs 100% inside your browser using client-side JavaScript and binary parsing, meaning no photo, PDF, or document is ever uploaded to a remote server.",
+    a: "A metadata remover is a privacy tool that inspects the binary structure of your files and strips supported hidden informational headers (such as EXIF, XMP, IPTC, and standard document author properties). Our metadata remover processes file contents locally in your browser without uploading files for processing. The website loads external fonts/badges and may use Google Analytics when configured; maps are optional.",
   },
   {
     q: "How do I remove metadata from photos on iPhone, Android, or PC?",
-    a: "To remove metadata from photos, open this website in any modern browser (Chrome, Safari, Edge, Firefox) on your phone or computer, drag and drop or select your photos, and click 'Remove metadata'. In seconds, GPS coordinates, camera serial numbers, and timestamps are permanently erased, and you can download a clean copy.",
+    a: "To remove metadata from photos, open this website in any modern browser (Chrome, Safari, Edge, Firefox) on your phone or computer, drag and drop or select your photos, and click 'Remove metadata'. Supported EXIF, GPS location, camera, and timestamp fields are removed from the downloaded copy; review the format-specific notes before sharing.",
   },
   {
     q: "Does removing EXIF metadata reduce photo or video quality?",
@@ -17,7 +17,7 @@ export const faqsEn = [
   },
   {
     q: "Can I remove metadata from multiple files in bulk?",
-    a: "Yes. You can select and process dozens of files simultaneously. Our tool processes each file in parallel directly within your browser's memory. Once processed, you can download files individually or click 'Download all (.zip)' to save a single cleaned archive.",
+    a: "Yes. You can select and process dozens of files simultaneously. Our tool processes each file sequentially directly within your browser's memory to avoid memory spikes. Once processed, you can download files individually or click 'Download all (.zip)' to save a single cleaned archive.",
   },
   {
     q: "Does this tool remove AI metadata and C2PA Content Credentials?",
@@ -25,7 +25,7 @@ export const faqsEn = [
   },
   {
     q: "Is it safe to remove metadata from confidential legal, financial, or medical PDFs here?",
-    a: "Files are processed locally without uploads. This does not guarantee complete anonymization: comments, tracked changes, attachments and visible personal information can remain in documents. The website uses Google Analytics and Google Fonts; external maps receive coordinates only after your choice. Review the privacy policy and format-specific tests before sharing confidential documents.",
+    a: "Files are processed locally without uploads. This does not guarantee complete anonymization: comments, tracked changes, attachments and visible personal information can remain in documents. The website loads Google Fonts and may use Google Analytics when configured; external maps receive coordinates only after your choice. Review the privacy policy and format-specific tests before sharing confidential documents.",
   },
   {
     q: "Can I drop files anywhere on the screen and choose my download format?",

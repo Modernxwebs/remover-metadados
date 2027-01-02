@@ -29,6 +29,7 @@ const t = isEn
       statusProcessing: "Processing",
       statusDone: "✓ Done",
       statusError: "Error",
+      errorUnsupported: "Unsupported format",
       btnCleanOne: "Clean",
       btnRemoveOne: "Clean",
       removeFileAria: "Remove file from list",
@@ -76,6 +77,7 @@ const t = isEn
       statusProcessing: "Processando",
       statusDone: "✓ Concluído",
       statusError: "Erro",
+      errorUnsupported: "Formato não suportado",
       btnCleanOne: "Limpar",
       btnRemoveOne: "Limpar",
       removeFileAria: "Remover arquivo da lista",
@@ -500,7 +502,7 @@ const t = isEn
     entry.status = 'processing';
     renderCards();
     try {
-      entry.result = await removeMetadata(entry.file, () => {}, { format: entry.format || currentGlobalFormat });
+      entry.result = await removeMetadata(entry.file, () => {}, { format: entry.format || currentGlobalFormat, lang: heroSection?.dataset.lang });
       entry.status = 'done';
       // ✅ Event: successful metadata removal
       track('metadata_removed', {
@@ -511,7 +513,10 @@ const t = isEn
     } catch (err) {
       console.error(err);
       entry.result = null;
-      entry.errorMessage = getPdfCleanupErrorMessage(err, heroSection?.dataset.lang);
+      entry.errorMessage = getPdfCleanupErrorMessage(err, heroSection?.dataset.lang)
+        || (err?.message?.startsWith('Formato não suportado:')
+          ? `${t.errorUnsupported || 'Unsupported format'}: ${err.message.replace('Formato não suportado:', '').trim()}`
+          : null);
       entry.status = 'error';
       // ⚠️ Event: processing error
       track('metadata_error', {
@@ -605,17 +610,19 @@ const t = isEn
     currentGlobalFormat = e.currentTarget.value;
     track('global_format_changed', { format: currentGlobalFormat });
 
-    const reprocessList = [];
+    const reprocessIds = [];
     for (const [id, entry] of fileMap) {
       if (isImageFile(entry.file.name)) {
         entry.format = currentGlobalFormat;
         if (entry.status === 'done') {
-          reprocessList.push(processFile(id, true));
+          reprocessIds.push(id);
         }
       }
     }
-    if (reprocessList.length > 0) {
-      await Promise.all(reprocessList);
+    if (reprocessIds.length > 0) {
+      for (const id of reprocessIds) {
+        await processFile(id, true);
+      }
     } else {
       renderCards();
       updateMainButton();

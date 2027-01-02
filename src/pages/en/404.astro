@@ -11,9 +11,11 @@ const description = 'The page you are looking for could not be found. Return to 
   title={title}
   description={description}
   lang="en"
+  canonicalUrl="https://remover-metadados.com/en/404/"
+  includeHreflang={false}
   noindex={true}
 >
-  <Header lang="en" ptUrl="/404" enUrl="/en/404" isSubpage={true} />
+  <Header lang="en" ptUrl="/404.html" enUrl="/en/404/" isSubpage={true} />
 
   <main class="page-wrap error-page">
     <div class="error-container">
@@ -224,7 +226,7 @@ const description = 'The page you are looking for could not be found. Return to 
   }
 
   .btn-ghost-error:hover {
-    color: var(--accent);
+    color: var(--link-color);
   }
 
   .helpful-box {
@@ -260,7 +262,7 @@ const description = 'The page you are looking for could not be found. Return to 
   }
 
   .helpful-link:hover {
-    color: var(--accent);
+    color: var(--link-color);
     text-decoration: underline;
   }
 

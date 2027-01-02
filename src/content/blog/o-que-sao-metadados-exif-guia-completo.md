@@ -14,6 +14,7 @@ draft: false
 coverIcon: "camera"
 coverImage: "/images/blog/guia-metadados-exif-gps.jpg"
 coverAlt: "Ilustração moderna mostrando lente de câmera e celular com metadados EXIF e escudo de privacidade"
+translationId: "what-is-exif-metadata-complete-guide"
 relatedPosts: ["como-ver-metadados-de-uma-foto", "metadados-em-pdf-riscos-e-como-remover"]
 ---
 

@@ -82,6 +82,14 @@ const t = isEn
       globalDropTitle: "Drop your files anywhere to inspect",
       globalDropSubtitle: "Release anywhere on the screen to view EXIF, GPS & hidden metadata",
       globalDropFormatsHint: "Photos, Images, PDFs, Documents, Videos & Audio · 100% Client-Side",
+      errorLoadingSample: "Error loading sample: ",
+      errorInspecting: "Error inspecting file: ",
+      errorCleaning: "Error cleaning metadata: ",
+      errorCleaningShort: "Error cleaning metadata",
+      unsupportedFormatClean: "Cleaning is not supported for this file format yet.",
+      reportFindings: "Findings",
+      reportFilenamePrefix: "metadata-report-",
+      reportAltitudeNA: "N/A",
     }
   : {
       privacyBadge: "LEITURA LOCAL · SEM ENVIO DE ARQUIVOS",
@@ -156,6 +164,14 @@ const t = isEn
       globalDropTitle: "Solte seus arquivos em qualquer lugar para inspecionar",
       globalDropSubtitle: "Solte em qualquer parte da tela para ver EXIF, GPS e dados ocultos",
       globalDropFormatsHint: "Fotos, Imagens, PDFs, Documentos, Vídeos e Áudio · 100% no seu navegador",
+      errorLoadingSample: "Erro ao carregar exemplo: ",
+      errorInspecting: "Erro ao inspecionar arquivo: ",
+      errorCleaning: "Erro ao limpar metadados: ",
+      errorCleaningShort: "Erro ao limpar metadados",
+      unsupportedFormatClean: "A limpeza ainda não é suportada para este formato de arquivo.",
+      reportFindings: "Achados",
+      reportFilenamePrefix: "relatorio-metadados-",
+      reportAltitudeNA: "N/A",
     };
 ---
 
@@ -167,7 +183,13 @@ const t = isEn
 >
 
   <!-- ── Drop Zone / Upload Area ───────────────────────────── -->
-  <div class="viewer-drop-card" id="viewer-drop-zone">
+  <div
+    class="viewer-drop-card"
+    id="viewer-drop-zone"
+    role="button"
+    tabindex="0"
+    aria-label={t.dropTitle}
+  >
     <!-- Keep the picker unfiltered so mobile browsers can offer all device files. -->
     <input
       type="file"
@@ -350,31 +372,31 @@ const t = isEn
     <OutputNotes lang={currentLocale} />
 
     <!-- ── Tab Navigation ──────────────────────────────────── -->
-    <div class="viewer-tabs-bar" role="tablist" aria-label="Metadata tabs">
-      <button id="tab-btn-raw" class="viewer-tab-btn active" role="tab" aria-selected="true" data-tab="tab-raw">
+    <div class="viewer-tabs-bar" role="tablist" aria-label={isEn ? "Metadata tabs" : "Abas de metadados"}>
+      <button id="tab-btn-raw" class="viewer-tab-btn active" role="tab" aria-selected="true" aria-controls="tab-raw" data-tab="tab-raw">
         <span>{t.tabRaw}</span>
         <span id="badge-raw-count" class="tab-badge" style="display:none;">0</span>
       </button>
 
-      <button id="tab-btn-general" class="viewer-tab-btn" role="tab" aria-selected="false" data-tab="tab-general">
+      <button id="tab-btn-general" class="viewer-tab-btn" role="tab" aria-selected="false" aria-controls="tab-general" data-tab="tab-general">
         <span>{t.tabGeneral}</span>
       </button>
 
-      <button id="tab-btn-camera" class="viewer-tab-btn" role="tab" aria-selected="false" data-tab="tab-camera" style="display:none;">
+      <button id="tab-btn-camera" class="viewer-tab-btn" role="tab" aria-selected="false" aria-controls="tab-camera" data-tab="tab-camera" style="display:none;">
         <span>{t.tabCamera}</span>
         <span id="badge-camera-count" class="tab-badge">0</span>
       </button>
 
-      <button id="tab-btn-gps" class="viewer-tab-btn tab-gps-highlight" role="tab" aria-selected="false" data-tab="tab-gps" style="display:none;">
+      <button id="tab-btn-gps" class="viewer-tab-btn tab-gps-highlight" role="tab" aria-selected="false" aria-controls="tab-gps" data-tab="tab-gps" style="display:none;">
         <span class="gps-pulse-dot" aria-hidden="true"></span>
         <span>{t.tabGps}</span>
       </button>
 
-      <button id="tab-btn-doc" class="viewer-tab-btn" role="tab" aria-selected="false" data-tab="tab-doc" style="display:none;">
+      <button id="tab-btn-doc" class="viewer-tab-btn" role="tab" aria-selected="false" aria-controls="tab-doc" data-tab="tab-doc" style="display:none;">
         <span>{t.tabDoc}</span>
       </button>
 
-      <button id="tab-btn-media" class="viewer-tab-btn" role="tab" aria-selected="false" data-tab="tab-media" style="display:none;">
+      <button id="tab-btn-media" class="viewer-tab-btn" role="tab" aria-selected="false" aria-controls="tab-media" data-tab="tab-media" style="display:none;">
         <span>{t.tabMedia}</span>
       </button>
     </div>
@@ -383,7 +405,7 @@ const t = isEn
     <div class="viewer-tab-panels">
 
       <!-- 1. Panel: All Data (Raw Tags) — ACTIVE BY DEFAULT -->
-      <div id="tab-raw" class="viewer-tab-panel active" role="tabpanel">
+      <div id="tab-raw" class="viewer-tab-panel active" role="tabpanel" aria-labelledby="tab-btn-raw">
         <div class="raw-search-toolbar">
           <div class="raw-search-input-wrapper">
             <span class="search-icon" aria-hidden="true">🔎</span>
@@ -414,14 +436,14 @@ const t = isEn
       </div>
 
       <!-- 2. Panel: Overview / Geral -->
-      <div id="tab-general" class="viewer-tab-panel" role="tabpanel">
+      <div id="tab-general" class="viewer-tab-panel" role="tabpanel" aria-labelledby="tab-btn-general">
         <div class="meta-cards-grid" id="grid-general">
           <!-- Rendered dynamically -->
         </div>
       </div>
 
       <!-- 3. Panel: Camera & EXIF -->
-      <div id="tab-camera" class="viewer-tab-panel" role="tabpanel">
+      <div id="tab-camera" class="viewer-tab-panel" role="tabpanel" aria-labelledby="tab-btn-camera">
         <div class="meta-section-header">
           <h4 class="section-title">{t.cameraSectionTitle}</h4>
           <p class="section-sub">{t.cameraSectionSub}</p>
@@ -432,7 +454,7 @@ const t = isEn
       </div>
 
       <!-- 4. Panel: Location & GPS -->
-      <div id="tab-gps" class="viewer-tab-panel" role="tabpanel">
+      <div id="tab-gps" class="viewer-tab-panel" role="tabpanel" aria-labelledby="tab-btn-gps">
         <div class="gps-panel-content">
           <!-- GPS Alert Notice -->
           <div class="gps-warning-alert">
@@ -501,7 +523,7 @@ const t = isEn
       </div>
 
       <!-- 5. Panel: Document & Author -->
-      <div id="tab-doc" class="viewer-tab-panel" role="tabpanel">
+      <div id="tab-doc" class="viewer-tab-panel" role="tabpanel" aria-labelledby="tab-btn-doc">
         <div class="meta-section-header">
           <h4 class="section-title">{t.docSectionTitle}</h4>
           <p class="section-sub">{t.docSectionSub}</p>
@@ -512,7 +534,7 @@ const t = isEn
       </div>
 
       <!-- 6. Panel: Media (Audio / Video) -->
-      <div id="tab-media" class="viewer-tab-panel" role="tabpanel">
+      <div id="tab-media" class="viewer-tab-panel" role="tabpanel" aria-labelledby="tab-btn-media">
         <div class="meta-section-header">
           <h4 class="section-title">{t.mediaSectionTitle}</h4>
           <p class="section-sub">{t.mediaSectionSub}</p>
@@ -581,7 +603,7 @@ const t = isEn
     box-shadow: var(--neo-shadow-lg);
   }
 
-  .drop-border-svg {
+  .viewer-drop-card .drop-border-svg {
     position: absolute;
     inset: 6px;
     width: calc(100% - 12px);
@@ -590,7 +612,7 @@ const t = isEn
     overflow: visible;
   }
 
-  .marching-rect {
+  .viewer-drop-card .marching-rect {
     width: 100%;
     height: 100%;
     fill: none;
@@ -963,6 +985,16 @@ const t = isEn
   html.dark .privacy-risk-box.risk-clean {
     background: #052e16;
     border-color: #22c55e;
+  }
+
+  .privacy-risk-box.risk-uninspected {
+    background: #eff6ff;
+    border-color: #2563eb;
+  }
+
+  html.dark .privacy-risk-box.risk-uninspected {
+    background: #172554;
+    border-color: #60a5fa;
   }
 
   .risk-header {
@@ -1686,9 +1718,11 @@ const t = isEn
     gap: 0.5rem;
     padding: 0.45rem 0.75rem;
     background: var(--bg);
+    color: var(--text);
     border: 1.5px solid var(--border);
     cursor: pointer;
     white-space: nowrap;
+    font: inherit;
     transition: transform 0.1s ease;
   }
 
@@ -1851,6 +1885,11 @@ const t = isEn
   /** @type {Array<{ file: File, result: any, thumbUrl?: string }>} */
   let loadedItems = [];
   let activeIndex = 0;
+  let cleanUiToken = 0;
+  const CLEAN_SUPPORTED_EXTS = new Set([
+    'jpg', 'jpeg', 'png', 'webp', 'avif', 'heic', 'heif', 'tif', 'tiff', 'bmp', 'gif', 'svg',
+    'pdf', 'docx', 'xlsx', 'pptx', 'odt', 'ods', 'odp', 'mp3', 'mp4', 'm4v', 'mov',
+  ]);
 
   // ── Drag & Drop listeners ─────────────────────────────────
   const viewerGlobalDropOverlay = document.getElementById('viewer-global-drop-overlay');
@@ -1887,6 +1926,13 @@ const t = isEn
     dropZone.addEventListener('click', (e) => {
       if (e.target.closest('#viewer-sample-btn')) return;
       fileInput?.click();
+    });
+    dropZone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (e.target.closest('button')) return;
+        e.preventDefault();
+        fileInput?.click();
+      }
     });
   }
 
@@ -1963,12 +2009,15 @@ const t = isEn
   });
 
   clearAllBtn?.addEventListener('click', () => {
+    cleanUiToken++;
     resetMap();
     loadedItems.forEach(item => {
       if (item.thumbUrl) URL.revokeObjectURL(item.thumbUrl);
     });
     loadedItems = [];
     activeIndex = 0;
+    if (rawSearchInput) rawSearchInput.value = '';
+    if (rawSearchClear) rawSearchClear.style.display = 'none';
     if (filesStrip) filesStrip.style.display = 'none';
     if (resultsView) resultsView.style.display = 'none';
     if (dropZone) dropZone.style.display = 'block';
@@ -1991,7 +2040,7 @@ const t = isEn
       const sampleFile = new File([blob], t.sampleFileName || 'sample-photo-sao-paulo.jpg', { type: 'image/jpeg' });
       await handleFiles([sampleFile]);
     } catch (err) {
-      alert('Error loading sample: ' + err.message);
+      alert((t.errorLoadingSample || 'Error loading sample: ') + err.message);
     } finally {
       showLoading(false);
     }
@@ -2004,12 +2053,13 @@ const t = isEn
   // ── Process incoming files ────────────────────────────────
   async function handleFiles(files) {
     showLoading(true);
+    const startLen = loadedItems.length;
     try {
       for (const file of files) {
         const inspection = await inspectFileMetadata(file, currentLang);
 
         let thumbUrl = '';
-        if (inspection.isImage && !file.name.endsWith('.svg')) {
+        if (inspection.isImage && inspection.ext !== 'svg') {
           try {
             thumbUrl = URL.createObjectURL(file);
           } catch {}
@@ -2021,18 +2071,16 @@ const t = isEn
           thumbUrl,
         });
       }
-
-      activeIndex = loadedItems.length - files.length;
-      if (activeIndex < 0) activeIndex = 0;
-
-      renderFilesStrip();
-      renderActiveItem();
-
-      resultsView?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
       console.error('File inspection error:', err);
-      alert('Error inspecting file: ' + err.message);
+      alert((t.errorInspecting || 'Error inspecting file: ') + err.message);
     } finally {
+      if (loadedItems.length > startLen) {
+        activeIndex = startLen;
+        renderFilesStrip();
+        renderActiveItem();
+        resultsView?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
       showLoading(false);
     }
   }
@@ -2040,7 +2088,7 @@ const t = isEn
   // ── Render Files Strip ────────────────────────────────────
   function renderFilesStrip() {
     if (!filesStrip || !filesListEl) return;
-    if (loadedItems.length <= 1) {
+    if (loadedItems.length === 0) {
       filesStrip.style.display = 'none';
       return;
     }
@@ -2053,8 +2101,10 @@ const t = isEn
 
     filesListEl.innerHTML = '';
     loadedItems.forEach((item, idx) => {
-      const pill = document.createElement('div');
+      const pill = document.createElement('button');
+      pill.type = 'button';
       pill.className = `file-pill ${idx === activeIndex ? 'active' : ''}`;
+      pill.setAttribute('aria-pressed', idx === activeIndex ? 'true' : 'false');
 
       const icon = item.result.isImage ? '📷' : (item.result.isPdf ? '📄' : '📁');
       const tagText = item.result.gps ? '📍 GPS' : item.result.assessment.level.toUpperCase();
@@ -2127,7 +2177,13 @@ const t = isEn
     if (riskTitle) riskTitle.textContent = res.assessment.title;
     if (riskDesc) riskDesc.textContent = res.assessment.description;
     if (riskIcon) {
-      riskIcon.textContent = res.assessment.level === 'danger' ? '🚨' : (res.assessment.level === 'warning' ? '⚠️' : '✅');
+      riskIcon.textContent = res.assessment.level === 'danger'
+        ? '🚨'
+        : res.assessment.level === 'warning'
+          ? '⚠️'
+          : res.assessment.level === 'uninspected'
+            ? 'ℹ️'
+            : '✅';
     }
 
     if (riskFindings) {
@@ -2142,11 +2198,14 @@ const t = isEn
       }
     }
 
-    // Reset Clean Button state
+    // Reset Clean Button state & invalidate any pending timer from a previous file
+    cleanUiToken++;
     if (quickCleanBtn && quickCleanText) {
+      const canClean = CLEAN_SUPPORTED_EXTS.has(res.ext);
       quickCleanBtn.classList.remove('done-state');
-      quickCleanBtn.disabled = false;
-      quickCleanText.textContent = t.cleanBtnText;
+      quickCleanBtn.disabled = !canClean;
+      quickCleanBtn.title = canClean ? '' : (t.unsupportedFormatClean || '');
+      quickCleanText.textContent = canClean ? t.cleanBtnText : (t.unsupportedFormatClean || t.cleanBtnText);
     }
 
     // Render Tab Buttons Visibility
@@ -2190,7 +2249,7 @@ const t = isEn
       if (gpsLatDms) gpsLatDms.textContent = res.gps.dmsLat;
       if (gpsLonVal) gpsLonVal.textContent = res.gps.longitude.toFixed(6);
       if (gpsLonDms) gpsLonDms.textContent = res.gps.dmsLon;
-      if (gpsAltVal) gpsAltVal.textContent = res.gps.altitude ? `${res.gps.altitude} m` : '—';
+      if (gpsAltVal) gpsAltVal.textContent = res.gps.altitude !== undefined ? `${res.gps.altitude} m` : '—';
 
     }
 
@@ -2265,7 +2324,7 @@ const t = isEn
     const entries = Object.entries(currentRawObj).filter(([k, v]) => {
       if (!term) return true;
       const kMatch = k.toLowerCase().includes(term);
-      const vMatch = String(v).toLowerCase().includes(term);
+      const vMatch = formatTagValue(v).text.toLowerCase().includes(term);
       return kMatch || vMatch;
     });
 
@@ -2301,23 +2360,25 @@ const t = isEn
       `;
 
       const copyBtn = row.querySelector('.raw-tag-copy');
-      copyBtn?.addEventListener('click', () => {
-        navigator.clipboard.writeText(formatted.copyVal);
-        copyBtn.innerHTML = `
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-        `;
-        copyBtn.classList.add('copied');
-        setTimeout(() => {
+      copyBtn?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(formatted.copyVal);
           copyBtn.innerHTML = `
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"/>
             </svg>
           `;
-          copyBtn.classList.remove('copied');
-        }, 1500);
+          copyBtn.classList.add('copied');
+          setTimeout(() => {
+            copyBtn.innerHTML = `
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+            `;
+            copyBtn.classList.remove('copied');
+          }, 1500);
+        } catch {}
       });
 
       listEl.appendChild(row);
@@ -2347,35 +2408,49 @@ const t = isEn
     });
   }
 
-  tabBtns.forEach(btn => {
+  tabBtns.forEach((btn, idx) => {
     btn.addEventListener('click', () => {
       switchTab(btn.dataset.tab);
+    });
+    btn.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const visibleTabs = [...tabBtns].filter(b => b.style.display !== 'none');
+      const pos = visibleTabs.indexOf(btn);
+      if (pos === -1) return;
+      e.preventDefault();
+      const next = visibleTabs[(pos + (e.key === 'ArrowRight' ? 1 : -1) + visibleTabs.length) % visibleTabs.length];
+      next.focus();
+      switchTab(next.dataset.tab);
     });
   });
 
   // ── Copy GPS Coords ───────────────────────────────────────
-  btnCopyCoords?.addEventListener('click', () => {
+  btnCopyCoords?.addEventListener('click', async () => {
     const item = loadedItems[activeIndex];
     if (item?.result?.gps) {
       const coords = `${item.result.gps.latitude.toFixed(6)}, ${item.result.gps.longitude.toFixed(6)}`;
-      navigator.clipboard.writeText(coords);
-      btnCopyCoords.querySelector('span').textContent = t.copiedCoords;
-      setTimeout(() => {
-        btnCopyCoords.querySelector('span').textContent = t.copyCoords;
-      }, 2000);
+      try {
+        await navigator.clipboard.writeText(coords);
+        btnCopyCoords.querySelector('span').textContent = t.copiedCoords;
+        setTimeout(() => {
+          btnCopyCoords.querySelector('span').textContent = t.copyCoords;
+        }, 2000);
+      } catch {}
     }
   });
 
   // ── Copy JSON ─────────────────────────────────────────────
-  copyJsonBtn?.addEventListener('click', () => {
+  copyJsonBtn?.addEventListener('click', async () => {
     const item = loadedItems[activeIndex];
     if (!item) return;
     const jsonStr = JSON.stringify(item.result.rawTags, null, 2);
-    navigator.clipboard.writeText(jsonStr);
-    if (copyJsonLabel) copyJsonLabel.textContent = t.copiedJson;
-    setTimeout(() => {
-      if (copyJsonLabel) copyJsonLabel.textContent = t.copyJson;
-    }, 2000);
+    try {
+      await navigator.clipboard.writeText(jsonStr);
+      if (copyJsonLabel) copyJsonLabel.textContent = t.copiedJson;
+      setTimeout(() => {
+        if (copyJsonLabel) copyJsonLabel.textContent = t.copyJson;
+      }, 2000);
+    } catch {}
   });
 
   // ── Export Text Report ────────────────────────────────────
@@ -2396,7 +2471,7 @@ const t = isEn
     report += `Status: ${res.assessment.title}\n`;
     report += `${res.assessment.description}\n`;
     if (res.assessment.findings?.length) {
-      report += `Findings:\n`;
+      report += `${t.reportFindings || 'Findings'}:\n`;
       res.assessment.findings.forEach(f => report += ` - ${f}\n`);
     }
     report += `\n`;
@@ -2405,7 +2480,7 @@ const t = isEn
       report += `${t.reportGps}\n`;
       report += `Latitude: ${res.gps.latitude} (${res.gps.dmsLat})\n`;
       report += `Longitude: ${res.gps.longitude} (${res.gps.dmsLon})\n`;
-      report += `Altitude: ${res.gps.altitude || 'N/A'}\n`;
+      report += `Altitude: ${res.gps.altitude !== undefined ? `${res.gps.altitude} m` : (t.reportAltitudeNA || 'N/A')}\n`;
       report += `\n`;
     }
 
@@ -2426,13 +2501,14 @@ const t = isEn
     }
 
     const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
-    downloadBlob(blob, `metadata-report-${item.file.name}.txt`);
+    downloadBlob(blob, `${t.reportFilenamePrefix || 'metadata-report-'}${item.file.name}.txt`);
   });
 
   // ── Quick Clean Button Action ─────────────────────────────
   quickCleanBtn?.addEventListener('click', async () => {
     const item = loadedItems[activeIndex];
-    if (!item) return;
+    if (!item || !CLEAN_SUPPORTED_EXTS.has(item.result?.ext)) return;
+    const myToken = ++cleanUiToken;
 
     try {
       quickCleanBtn.disabled = true;
@@ -2441,20 +2517,23 @@ const t = isEn
       const formatSelect = document.getElementById('viewer-format-select');
       const chosenFormat = formatSelect?.value || 'original';
 
-      const cleaned = await removeMetadata(item.file, () => {}, { format: chosenFormat });
+      const cleaned = await removeMetadata(item.file, () => {}, { format: chosenFormat, lang: currentLang });
       downloadBlob(cleaned.blob, cleaned.filename);
 
+      if (myToken !== cleanUiToken) return;
       if (quickCleanText) quickCleanText.textContent = `${t.cleanedBtnText} (${cleaned.filename})!`;
       quickCleanBtn.classList.add('done-state');
 
       setTimeout(() => {
+        if (myToken !== cleanUiToken) return;
         if (quickCleanText) quickCleanText.textContent = t.reDownloadBtnText;
         quickCleanBtn.disabled = false;
       }, 3500);
     } catch (err) {
+      if (myToken !== cleanUiToken) return;
       const pdfError = getPdfCleanupErrorMessage(err, currentLang);
-      alert(pdfError || 'Error cleaning metadata: ' + err.message);
-      if (quickCleanText) quickCleanText.textContent = pdfError ? t.cleanBtnText : 'Error cleaning metadata';
+      alert(pdfError || (t.errorCleaning || 'Error cleaning metadata: ') + err.message);
+      if (quickCleanText) quickCleanText.textContent = pdfError ? t.cleanBtnText : (t.errorCleaningShort || 'Error cleaning metadata');
       quickCleanBtn.disabled = false;
     }
   });

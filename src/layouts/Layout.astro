@@ -387,9 +387,6 @@ schemaData['@graph'].push({
       }
     </script>}
 
-    <!-- Preload local client-side ZIP engine -->
-    <script is:inline src="/vendor/jszip.min.js" defer></script>
-
     <!-- Theme initialization: default is light mode; dark only if user explicitly toggled -->
     <script is:inline>
       (function () {
@@ -407,8 +404,18 @@ schemaData['@graph'].push({
     <!-- Global fallback drag & drop handler for non-tool pages: prevents browser navigation & forwards files to tool -->
     <script is:inline define:vars={{ isEn }}>
       (function() {
+        function hasFiles(e) {
+          const types = e.dataTransfer?.types;
+          if (!types) return false;
+          for (let i = 0; i < types.length; i++) {
+            if (types[i] === 'Files') return true;
+          }
+          return false;
+        }
+
         window.addEventListener('dragover', function(e) {
           if (document.getElementById('hero-section') || document.getElementById('metadata-viewer-tool')) return;
+          if (!hasFiles(e)) return;
           e.preventDefault();
           if (e.dataTransfer) {
             try { e.dataTransfer.dropEffect = 'copy'; } catch (_) {}
@@ -417,6 +424,7 @@ schemaData['@graph'].push({
 
         window.addEventListener('drop', function(e) {
           if (document.getElementById('hero-section') || document.getElementById('metadata-viewer-tool')) return;
+          if (!hasFiles(e)) return;
           e.preventDefault();
           const files = Array.from(e.dataTransfer?.files || []);
           if (!files.length) return;

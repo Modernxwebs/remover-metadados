@@ -34,16 +34,12 @@ const canonicalUrl = `https://remover-metadados.com/en/blog/${id}/`;
 const pageTitle = data.seoTitle || `${data.title} | Metadata Remover Blog`;
 const pageDescription = data.description;
 
-// Fetch related posts (if defined in frontmatter, or fallback to same category)
+// Fetch related English posts only (never leak Portuguese posts onto English pages)
 const allEnPosts = await getCollection('blog', ({ data }) => data.lang === 'en' && !data.draft);
-let relatedPosts = allEnPosts
-  .filter((p) => p.id !== id && (data.relatedPosts?.includes(p.id) || p.data.category === data.category))
-  .slice(0, 2);
-
-if (relatedPosts.length === 0 && data.relatedPosts && data.relatedPosts.length > 0) {
-  const allPosts = await getCollection('blog', ({ data }) => !data.draft);
-  relatedPosts = allPosts.filter((p) => data.relatedPosts.includes(p.id)).slice(0, 2);
-}
+const explicitRelated = allEnPosts.filter((p) => p.id !== id && data.relatedPosts?.includes(p.id));
+const categoryRelated = allEnPosts.filter((p) => p.id !== id && !explicitRelated.includes(p) && p.data.category === data.category);
+const fallbackRelated = allEnPosts.filter((p) => p.id !== id && !explicitRelated.includes(p) && !categoryRelated.includes(p));
+const relatedPosts = [...explicitRelated, ...categoryRelated, ...fallbackRelated].slice(0, 2);
 
 // Calculate previous & next posts
 const sortedPosts = allEnPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
@@ -357,7 +353,7 @@ const blogPostingSchema = {
     border: 1.5px solid var(--border);
     padding: 0.2rem 0.6rem;
     border-radius: 9999px;
-    box-shadow: var(--neo-shadow-xs);
+    box-shadow: var(--neo-shadow-sm);
     color: var(--text);
   }
 
@@ -408,15 +404,15 @@ const blogPostingSchema = {
     width: 36px;
     height: 36px;
     border-radius: 4px;
-    background: var(--primary);
-    color: var(--btn-accent-text, #fff);
+    background: var(--btn-bg);
+    color: var(--btn-text);
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 700;
     font-size: 0.85rem;
     border: 1.5px solid var(--border);
-    box-shadow: var(--neo-shadow-xs);
+    box-shadow: var(--neo-shadow-sm);
   }
 
   .meta-names {
@@ -448,7 +444,7 @@ const blogPostingSchema = {
 
   .date-updated {
     font-size: 0.72rem;
-    color: var(--primary);
+    color: var(--text-faint);
   }
 
   .post-hero-figure {
@@ -528,7 +524,7 @@ const blogPostingSchema = {
 
   .post-content :global(blockquote) {
     background: var(--card-bg);
-    border-left: 4px solid var(--primary);
+    border-left: 4px solid var(--btn-accent);
     border-top: 1px solid var(--border);
     border-right: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
@@ -536,7 +532,7 @@ const blogPostingSchema = {
     padding: 1rem 1.25rem;
     margin: 1.5rem 0;
     font-size: 0.98rem;
-    box-shadow: var(--neo-shadow-xs);
+    box-shadow: var(--neo-shadow-sm);
   }
 
   .post-content :global(blockquote p) {
@@ -561,8 +557,8 @@ const blogPostingSchema = {
   }
 
   .post-content :global(th) {
-    background: var(--primary);
-    color: var(--btn-accent-text, #fff);
+    background: var(--btn-bg);
+    color: var(--btn-text);
     font-family: var(--font-mono);
     font-size: 0.8rem;
     font-weight: 700;
@@ -577,8 +573,9 @@ const blogPostingSchema = {
   .post-content :global(code) {
     font-family: var(--font-mono);
     font-size: 0.88em;
-    background: var(--code-bg, rgba(0, 0, 0, 0.05));
-    border: 1px solid var(--border);
+    background: var(--badge-bg);
+    color: var(--badge-text);
+    border: 1px solid var(--border-light);
     padding: 0.15rem 0.35rem;
     border-radius: 3px;
   }
@@ -599,7 +596,7 @@ const blogPostingSchema = {
   }
 
   .post-content :global(a) {
-    color: var(--primary);
+    color: var(--link-color);
     text-decoration: underline;
     font-weight: 600;
     text-underline-offset: 3px;
@@ -646,7 +643,7 @@ const blogPostingSchema = {
     font-family: var(--font-mono);
     font-size: 0.72rem;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--text-muted);
     text-transform: uppercase;
   }
 

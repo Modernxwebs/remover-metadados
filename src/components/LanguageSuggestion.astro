@@ -20,6 +20,8 @@ const routeMap: Record<string, string> = {
   '/privacidade': '/en/privacy/',
   '/termos/': '/en/terms/',
   '/termos': '/en/terms/',
+  '/verificacao/': '/en/verification/',
+  '/verificacao': '/en/verification/',
   '/': '/en/',
 };
 
@@ -34,6 +36,8 @@ const reverseRouteMap: Record<string, string> = {
   '/en/privacy': '/privacidade/',
   '/en/terms/': '/termos/',
   '/en/terms': '/termos/',
+  '/en/verification/': '/verificacao/',
+  '/en/verification': '/verificacao/',
   '/en/': '/',
   '/en': '/',
 };
@@ -121,6 +125,10 @@ const isViewer = currentPath.includes('/ver-metadados') || currentPath.includes(
         link.href = '/en/terms/';
       } else if (path.includes('/terms')) {
         link.href = '/termos/';
+      } else if (path.includes('/verificacao')) {
+        link.href = '/en/verification/';
+      } else if (path.includes('/verification')) {
+        link.href = '/verificacao/';
       }
     }
 

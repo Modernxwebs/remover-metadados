@@ -10,7 +10,7 @@ const canonicalUrl = 'https://remover-metadados.com/guias/remover-metadados-de-v
 const faqItems = [
   {
     question: 'Quais caixas de metadados o código tenta remover?',
-    answer: 'O código substitui caixas udta e caixas uuid com o identificador XMP be7acfcb-97a9-42e8-9c71-999491e3afac por espaço vazio do mesmo tamanho. Assim, as posições dos dados de áudio e vídeo são preservadas. Dados de GPS, câmera e datas podem permanecer em outras estruturas.',
+    answer: 'O código substitui caixas udta, meta e uuid com o identificador XMP be7acfcb-97a9-42e8-9c71-999491e3afac por espaço vazio (caixas free) do mesmo tamanho, e zera os campos de data em mvhd, tkhd e mdhd sem mover os offsets de áudio e vídeo. Faixas temporais de metadados e estruturas proprietárias podem permanecer.',
   },
   {
     question: 'Quais formatos são aceitos e foram testados?',

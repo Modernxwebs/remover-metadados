@@ -27,19 +27,19 @@ const currentFaqs = isEn ? faqsEn : faqs;
       </p>
     </div>
 
-    <div class="faq-list" itemscope itemtype="https://schema.org/FAQPage">
+    <div class="faq-list">
       {currentFaqs.map((faq, index) => (
-        <details class="faq-item" id={`faq-${index + 1}`} itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+        <details class="faq-item" id={`faq-${index + 1}`}>
           <summary class="faq-summary">
-            <span class="faq-question" itemprop="name">{faq.q}</span>
+            <span class="faq-question">{faq.q}</span>
             <span class="faq-icon" aria-hidden="true">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
             </span>
           </summary>
-          <div class="faq-answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-            <p itemprop="text">{faq.a}</p>
+          <div class="faq-answer">
+            <p>{faq.a}</p>
           </div>
         </details>
       ))}

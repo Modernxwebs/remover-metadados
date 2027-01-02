@@ -15,7 +15,7 @@ coverIcon: "message-square"
 coverImage: "/images/blog/whatsapp-document-metadata-gps.jpg"
 coverAlt: "Modern digital security illustration showing a smartphone with messaging chat and exposed GPS location coordinates on a document attachment"
 translationId: "whatsapp-telegram-enviar-como-documento-perigo-metadados"
-relatedPosts: ["como-ver-metadados-de-uma-foto", "o-que-sao-metadados-exif-guia-completo"]
+relatedPosts: ["how-to-view-photo-metadata", "what-is-exif-metadata-complete-guide"]
 ---
 
 It is one of the most widely repeated tips across tech forums and photography communities: *"To keep your photos from getting compressed and blurry on WhatsApp, do not send them through the normal gallery picker—attach them as a Document instead!"* In Telegram, the equivalent trick is tapping *"Send without compression"*.

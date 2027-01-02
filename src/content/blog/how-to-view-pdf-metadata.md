@@ -15,6 +15,7 @@ coverWidth: 1440
 coverHeight: 810
 coverAlt: "Illustration of a PDF beside a properties card with author and date icons."
 translationId: "como-ver-metadados-de-um-pdf"
+relatedPosts: ["pdf-metadata-risks-and-how-to-remove", "what-is-exif-metadata-complete-guide"]
 faq:
   heading: "PDF metadata FAQs"
   items:

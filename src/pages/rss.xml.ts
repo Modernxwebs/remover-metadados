@@ -16,7 +16,7 @@ export async function GET(context: APIContext) {
       description: post.data.description,
       link: `/blog/${post.id}/`,
       categories: [post.data.category, ...post.data.tags],
-      author: post.data.author,
+      author: 'dev@modernxwebs.com (Modern X Webs)',
     })),
     customData: '<language>pt-BR</language>',
   });

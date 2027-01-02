@@ -74,3 +74,6 @@ htmlFiles.forEach(file => {
 });
 
 console.log(`Audit finished with ${issues} critical issue(s).`);
+if (issues > 0) {
+  process.exit(1);
+}

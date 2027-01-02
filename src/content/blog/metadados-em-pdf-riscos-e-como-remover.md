@@ -14,6 +14,7 @@ draft: false
 coverIcon: "file-text"
 coverImage: "/images/blog/guia-metadados-pdf-documentos.jpg"
 coverAlt: "Ilustração mostrando contrato em PDF inspecionado por lupa revelando metadados ocultos e escudo de proteção"
+translationId: "pdf-metadata-risks-and-how-to-remove"
 relatedPosts: ["como-ver-metadados-de-uma-foto", "o-que-sao-metadados-exif-guia-completo"]
 ---
 

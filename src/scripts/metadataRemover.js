@@ -103,6 +103,47 @@ function stripViaCanvas(file, outputMime = 'image/jpeg', quality = 0.95) {
   });
 }
 
+function applyOrientationToCanvas(sourceCanvas, orientation) {
+  if (!orientation || orientation === 1 || orientation < 1 || orientation > 8) return sourceCanvas;
+  const w = sourceCanvas.width;
+  const h = sourceCanvas.height;
+  const out = document.createElement('canvas');
+  const swap = orientation >= 5 && orientation <= 8;
+  out.width = swap ? h : w;
+  out.height = swap ? w : h;
+  const ctx = out.getContext('2d');
+  if (!ctx) return sourceCanvas;
+  switch (orientation) {
+    case 2: ctx.transform(-1, 0, 0, 1, w, 0); break;
+    case 3: ctx.transform(-1, 0, 0, -1, w, h); break;
+    case 4: ctx.transform(1, 0, 0, -1, 0, h); break;
+    case 5: ctx.transform(0, 1, 1, 0, 0, 0); break;
+    case 6: ctx.transform(0, 1, -1, 0, h, 0); break;
+    case 7: ctx.transform(0, -1, -1, 0, h, w); break;
+    case 8: ctx.transform(0, -1, 1, 0, 0, w); break;
+  }
+  ctx.drawImage(sourceCanvas, 0, 0);
+  return out;
+}
+
+function decodeTiffToCanvas(UTIF, buffer) {
+  const ifds = UTIF.decode(buffer);
+  if (!ifds || ifds.length === 0) return null;
+  const first = ifds[0];
+  UTIF.decodeImage(buffer, first);
+  const rgba = UTIF.toRGBA8(first);
+  const canvas = document.createElement('canvas');
+  canvas.width = first.width;
+  canvas.height = first.height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  const imgData = ctx.createImageData(first.width, first.height);
+  imgData.data.set(rgba);
+  ctx.putImageData(imgData, 0, 0);
+  const orientation = Array.isArray(first.t274) ? Number(first.t274[0]) : Number(first.t274);
+  return applyOrientationToCanvas(canvas, orientation);
+}
+
 /**
  * Load any image File or Blob into an HTMLCanvasElement with EXIF stripped.
  * Handles JPG, PNG, WebP, AVIF, SVG, BMP, GIF, HEIC/HEIF, TIFF.
@@ -132,22 +173,8 @@ export async function fileToCanvas(file) {
       const UTIF = await getUtif();
       if (UTIF) {
         const buffer = await readAsArrayBuffer(file);
-        const ifds = UTIF.decode(buffer);
-        if (ifds && ifds.length > 0) {
-          const first = ifds[0];
-          UTIF.decodeImage(buffer, first);
-          const rgba = UTIF.toRGBA8(first);
-          const canvas = document.createElement('canvas');
-          canvas.width = first.width;
-          canvas.height = first.height;
-          const ctx = canvas.getContext('2d');
-          if (ctx) {
-            const imgData = ctx.createImageData(first.width, first.height);
-            imgData.data.set(rgba);
-            ctx.putImageData(imgData, 0, 0);
-            return canvas;
-          }
-        }
+        const canvas = decodeTiffToCanvas(UTIF, buffer);
+        if (canvas) return canvas;
       }
     } catch (e) {
       console.warn('UTIF decode fallback:', e);
@@ -296,18 +323,25 @@ function stripPngMetadata(buffer) {
 
   const chunks = [];
   let offset = 8;
+  let sawIend = false;
   while (offset < buffer.byteLength) {
+    if (offset + 12 > buffer.byteLength) throw new Error('Truncated PNG chunk header');
     const length = view.getUint32(offset);
+    if (length > buffer.byteLength - offset - 12) throw new Error('Invalid PNG chunk length');
     const typeBytes = new Uint8Array(buffer, offset + 4, 4);
     const type = String.fromCharCode(...typeBytes);
-    const chunkEnd = offset + 4 + 4 + length + 4; // len + type + data + crc
+    const chunkEnd = offset + 12 + length; // len + type + data + crc
 
     if (KEEP.has(type)) {
       chunks.push(new Uint8Array(buffer, offset, chunkEnd - offset));
     }
     offset = chunkEnd;
-    if (type === 'IEND') break;
+    if (type === 'IEND') {
+      sawIend = true;
+      break;
+    }
   }
+  if (!sawIend) throw new Error('PNG missing IEND chunk');
 
   // Reassemble
   const total = 8 + chunks.reduce((sum, c) => sum + c.byteLength, 0);
@@ -324,27 +358,52 @@ function stripPngMetadata(buffer) {
 // ─── SVG metadata stripper ──────────────────────────────────────────────────
 
 /**
- * Strip metadata from SVG by removing <metadata>, <title>, <desc> elements
- * and non-essential attributes.
+ * Strip metadata from SVG by removing <metadata>, <title>, <desc>, <script>,
+ * XML comments, and editor/provenance attributes across all elements.
  * @param {string} svgText
  * @returns {string}
  */
 function stripSvgMetadata(svgText) {
   const parser = new DOMParser();
   const doc = parser.parseFromString(svgText, 'image/svg+xml');
+  if (doc.querySelector('parsererror')) {
+    throw new Error('Invalid or malformed SVG file');
+  }
   const root = doc.documentElement;
 
   // Remove metadata, title, desc, and script elements
-  const toRemove = root.querySelectorAll('metadata, desc, title, script');
+  const toRemove = doc.querySelectorAll('metadata, desc, title, script');
   toRemove.forEach(el => el.remove());
 
-  // Remove common metadata & editor attributes from root SVG element
-  const metaAttrs = [
-    'inkscape:version', 'sodipodi:docname', 'dc:format', 'dc:type',
-    'cc:license', 'rdf:about', 'xmlns:dc', 'xmlns:cc', 'xmlns:rdf', 'xmlns:inkscape',
-    'xmlns:sodipodi', 'xmlns:xlink', 'adobe:adobe-illustrator'
-  ];
-  metaAttrs.forEach(attr => root.removeAttribute(attr));
+  // Remove XML comments (often hold editor/author/timestamp notes)
+  const comments = [];
+  const walker = doc.createTreeWalker(doc, NodeFilter.SHOW_COMMENT);
+  let node;
+  while ((node = walker.nextNode())) {
+    comments.push(node);
+  }
+  comments.forEach(c => c.parentNode?.removeChild(c));
+
+  // Remove editor/provenance attributes on every element while keeping xlink if still used
+  const metaPrefixes = ['inkscape:', 'sodipodi:', 'dc:', 'cc:', 'rdf:', 'adobe:'];
+  let usesXlink = false;
+  const allElements = [root, ...root.querySelectorAll('*')];
+  for (const el of allElements) {
+    for (const attr of Array.from(el.attributes)) {
+      if (attr.name.startsWith('xlink:')) {
+        usesXlink = true;
+      } else if (metaPrefixes.some(prefix => attr.name.startsWith(prefix))) {
+        el.removeAttribute(attr.name);
+      }
+    }
+  }
+
+  // Remove unused editor/provenance namespace declarations on all elements
+  const nsAttrs = ['xmlns:dc', 'xmlns:cc', 'xmlns:rdf', 'xmlns:inkscape', 'xmlns:sodipodi'];
+  if (!usesXlink) nsAttrs.push('xmlns:xlink');
+  for (const el of allElements) {
+    nsAttrs.forEach(attr => el.removeAttribute(attr));
+  }
 
   return new XMLSerializer().serializeToString(doc);
 }
@@ -393,10 +452,18 @@ async function stripPdfMetadata(buffer) {
     pdfDoc.setKeywords([]);
     pdfDoc.setProducer('');
     pdfDoc.setCreator('');
-    pdfDoc.setCreationDate(new Date(0));
-    pdfDoc.setModificationDate(new Date(0));
     pdfDoc.catalog.delete(PDFName.of('Metadata'));
     pdfDoc.catalog.delete(PDFName.of('PieceInfo'));
+    for (const page of pdfDoc.getPages()) {
+      page.node.delete(PDFName.of('Metadata'));
+      page.node.delete(PDFName.of('PieceInfo'));
+    }
+    const infoRef = pdfDoc.context.trailerInfo.Info;
+    const infoDict = infoRef ? pdfDoc.context.lookup(infoRef) : null;
+    if (infoDict && typeof infoDict.delete === 'function') {
+      infoDict.delete(PDFName.of('CreationDate'));
+      infoDict.delete(PDFName.of('ModDate'));
+    }
 
     // Preserve the existing form appearances during the metadata-only rewrite.
     return await pdfDoc.save({ updateFieldAppearances: false });
@@ -410,9 +477,56 @@ async function stripPdfMetadata(buffer) {
 
 // ─── DOCX / XLSX / PPTX / ODT / ODS / ODP (Office Open XML & ODF) ───────────
 
+function findZipKey(zip, targetPath) {
+  const lower = targetPath.toLowerCase();
+  return Object.keys(zip.files).find(k => k.toLowerCase() === lower) || null;
+}
+
+function normalizeZipPath(target) {
+  return String(target || '').replace(/\\/g, '/').replace(/^\/+/, '').toLowerCase();
+}
+
+function pruneXmlReferences(xmlText, removedLowerPaths, mode) {
+  if (typeof DOMParser === 'undefined' || removedLowerPaths.size === 0) return xmlText;
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xmlText, 'application/xml');
+  if (doc.querySelector('parsererror')) return xmlText;
+  let changed = false;
+
+  if (mode === 'rels') {
+    for (const el of Array.from(doc.querySelectorAll('Relationship'))) {
+      const target = normalizeZipPath(el.getAttribute('Target'));
+      if (removedLowerPaths.has(target)) {
+        el.remove();
+        changed = true;
+      }
+    }
+  } else if (mode === 'content-types') {
+    for (const el of Array.from(doc.querySelectorAll('Override'))) {
+      const partName = normalizeZipPath(el.getAttribute('PartName'));
+      if (removedLowerPaths.has(partName)) {
+        el.remove();
+        changed = true;
+      }
+    }
+  } else if (mode === 'odf-manifest') {
+    for (const el of Array.from(doc.getElementsByTagName('*'))) {
+      if (el.localName !== 'file-entry') continue;
+      const fullPath = normalizeZipPath(el.getAttribute('manifest:full-path') || el.getAttribute('full-path'));
+      if (removedLowerPaths.has(fullPath)) {
+        el.remove();
+        changed = true;
+      }
+    }
+  }
+
+  return changed ? new XMLSerializer().serializeToString(doc) : xmlText;
+}
+
 /**
  * Strip metadata from Office files (docx, xlsx, pptx, odt, ods, odp).
- * Removes docProps/core.xml, docProps/app.xml, meta.xml, and thumbnails.
+ * Clears standard property XML, removes custom properties and thumbnails,
+ * prunes dangling package references, and keeps ODF mimetype first and stored.
  * @param {ArrayBuffer} buffer
  * @returns {Promise<Blob>}
  */
@@ -432,33 +546,74 @@ async function stripOfficeMetadata(buffer) {
   <Application>Office</Application>
 </Properties>`;
 
-  const CLEAN_ODF_META = `<?xml version="1.0" encoding="UTF-8"?>
+  const removedLowerPaths = new Set();
+
+  // Microsoft Office (docx, xlsx, pptx)
+  const coreKey = findZipKey(zip, 'docProps/core.xml');
+  if (coreKey) zip.file(coreKey, CLEAN_CORE);
+
+  const appKey = findZipKey(zip, 'docProps/app.xml');
+  if (appKey) zip.file(appKey, CLEAN_APP);
+
+  for (const key of Object.keys(zip.files)) {
+    const lower = key.toLowerCase();
+    if (
+      lower === 'docprops/custom.xml' ||
+      lower.startsWith('docprops/thumbnail.') ||
+      lower.startsWith('thumbnails/thumbnail.')
+    ) {
+      zip.remove(key);
+      removedLowerPaths.add(lower);
+    }
+  }
+
+  // OpenDocument Format (odt, ods, odp) — preserve original office:version
+  const metaKey = findZipKey(zip, 'meta.xml');
+  if (metaKey) {
+    const originalMeta = await zip.file(metaKey).async('text');
+    const versionMatch = originalMeta.match(/office:version=["']([^"']+)["']/);
+    const odfVersion = versionMatch ? versionMatch[1] : '1.2';
+    const cleanOdfMeta = `<?xml version="1.0" encoding="UTF-8"?>
 <office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
   xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0"
   xmlns:dc="http://purl.org/dc/elements/1.1/"
-  office:version="1.2">
+  office:version="${odfVersion}">
   <office:meta></office:meta>
 </office:document-meta>`;
+    zip.file(metaKey, cleanOdfMeta);
+  }
 
-  // Microsoft Office (docx, xlsx, pptx)
-  if (zip.files['docProps/core.xml']) {
-    zip.file('docProps/core.xml', CLEAN_CORE);
+  // Prune dangling references to removed entries
+  if (removedLowerPaths.size > 0) {
+    const relsKey = findZipKey(zip, '_rels/.rels');
+    if (relsKey) {
+      const updated = pruneXmlReferences(await zip.file(relsKey).async('text'), removedLowerPaths, 'rels');
+      zip.file(relsKey, updated);
+    }
+    const contentTypesKey = findZipKey(zip, '[Content_Types].xml');
+    if (contentTypesKey) {
+      const updated = pruneXmlReferences(await zip.file(contentTypesKey).async('text'), removedLowerPaths, 'content-types');
+      zip.file(contentTypesKey, updated);
+    }
+    const manifestKey = findZipKey(zip, 'META-INF/manifest.xml');
+    if (manifestKey) {
+      const updated = pruneXmlReferences(await zip.file(manifestKey).async('text'), removedLowerPaths, 'odf-manifest');
+      zip.file(manifestKey, updated);
+    }
   }
-  if (zip.files['docProps/app.xml']) {
-    zip.file('docProps/app.xml', CLEAN_APP);
-  }
-  if (zip.files['docProps/custom.xml']) {
-    zip.remove('docProps/custom.xml');
-  }
-  if (zip.files['docProps/thumbnail.jpeg']) zip.remove('docProps/thumbnail.jpeg');
-  if (zip.files['docProps/thumbnail.png']) zip.remove('docProps/thumbnail.png');
 
-  // OpenDocument Format (odt, ods, odp)
-  if (zip.files['meta.xml']) {
-    zip.file('meta.xml', CLEAN_ODF_META);
-  }
-  if (zip.files['Thumbnails/thumbnail.png']) {
-    zip.remove('Thumbnails/thumbnail.png');
+  // ODF requires `mimetype` to be the first ZIP entry and stored uncompressed.
+  const mimetypeKey = findZipKey(zip, 'mimetype');
+  if (mimetypeKey) {
+    const outZip = new JSZip();
+    const mimetypeBytes = await zip.file(mimetypeKey).async('uint8array');
+    outZip.file('mimetype', mimetypeBytes, { compression: 'STORE' });
+    for (const key of Object.keys(zip.files)) {
+      if (key === mimetypeKey || zip.files[key].dir) continue;
+      const data = await zip.file(key).async('uint8array');
+      outZip.file(key, data, { compression: 'DEFLATE' });
+    }
+    return outZip.generateAsync({ type: 'blob' });
   }
 
   return zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
@@ -470,7 +625,7 @@ async function stripOfficeMetadata(buffer) {
  * Remove metadata from a single File, with optional output format selection.
  * @param {File} file
  * @param {(progress: number) => void} [onProgress]
- * @param {{ format?: 'original' | 'jpg' | 'png' | 'webp' | 'avif' | 'all', quality?: number }} [options]
+ * @param {{ format?: 'original' | 'jpg' | 'png' | 'webp' | 'avif' | 'all', quality?: number, lang?: string }} [options]
  * @returns {Promise<{ blob: Blob; filename: string; files?: Array<{ blob: Blob; filename: string }> }>}
  */
 export async function removeMetadata(file, onProgress, options = {}) {
@@ -526,10 +681,11 @@ export async function removeMetadata(file, onProgress, options = {}) {
       ];
       onProgress?.(90);
       const zipBlob = await bundleAsZip(files);
+      const zipSuffix = options?.lang === 'en' ? 'all-formats' : 'todos-formatos';
       onProgress?.(100);
       return {
         blob: zipBlob,
-        filename: `${baseName}-todos-formatos.zip`,
+        filename: `${baseName}-${zipSuffix}.zip`,
         files,
       };
     }
@@ -626,26 +782,14 @@ export async function removeMetadata(file, onProgress, options = {}) {
       if (UTIF) {
         onProgress?.(30);
         const buffer = await readAsArrayBuffer(file);
-        const ifds = UTIF.decode(buffer);
-        if (ifds && ifds.length > 0) {
-          const first = ifds[0];
-          UTIF.decodeImage(buffer, first);
-          const rgba = UTIF.toRGBA8(first);
-          const canvas = document.createElement('canvas');
-          canvas.width = first.width;
-          canvas.height = first.height;
-          const ctx = canvas.getContext('2d');
-          if (ctx) {
-            const imgData = ctx.createImageData(first.width, first.height);
-            imgData.data.set(rgba);
-            ctx.putImageData(imgData, 0, 0);
-            onProgress?.(80);
-            const blob = await new Promise((resolve, reject) => {
-              canvas.toBlob((b) => b ? resolve(b) : reject(new Error('Canvas toBlob failed')), 'image/png');
-            });
-            onProgress?.(100);
-            return { blob, filename: `${baseName}.png` };
-          }
+        const canvas = decodeTiffToCanvas(UTIF, buffer);
+        if (canvas) {
+          onProgress?.(80);
+          const blob = await new Promise((resolve, reject) => {
+            canvas.toBlob((b) => b ? resolve(b) : reject(new Error('Canvas toBlob failed')), 'image/png');
+          });
+          onProgress?.(100);
+          return { blob, filename: `${baseName}.png` };
         }
       }
     } catch (utifErr) {
@@ -718,8 +862,8 @@ export async function removeMetadata(file, onProgress, options = {}) {
 // ─── MP3 ID3 stripper ──────────────────────────────────────────────────────
 
 /**
- * Strip ID3v2 tags from the beginning of an MP3 file.
- * ID3v1 tags (last 128 bytes) are also stripped.
+ * Strip ID3v2 tags from the beginning of an MP3 file (including stacked tags)
+ * and trailing ID3v1 / APEv2 tags from the end.
  * @param {ArrayBuffer} buffer
  * @returns {ArrayBuffer}
  */
@@ -727,33 +871,64 @@ function stripMp3Id3(buffer) {
   const view = new DataView(buffer);
   let start = 0;
 
-  // Strip ID3v2 header (starts with "ID3")
-  if (
-    buffer.byteLength >= 10 &&
-    view.getUint8(0) === 0x49 && // I
-    view.getUint8(1) === 0x44 && // D
-    view.getUint8(2) === 0x33    // 3
+  // Strip one or more leading ID3v2 headers (starts with "ID3")
+  while (
+    start + 10 <= buffer.byteLength &&
+    view.getUint8(start) === 0x49 &&     // I
+    view.getUint8(start + 1) === 0x44 && // D
+    view.getUint8(start + 2) === 0x33    // 3
   ) {
-    // ID3v2 size is encoded as 4 sync-safe bytes at offset 6..9
-    const b1 = view.getUint8(6) & 0x7f;
-    const b2 = view.getUint8(7) & 0x7f;
-    const b3 = view.getUint8(8) & 0x7f;
-    const b4 = view.getUint8(9) & 0x7f;
-    const flags = view.getUint8(5);
+    const b1 = view.getUint8(start + 6) & 0x7f;
+    const b2 = view.getUint8(start + 7) & 0x7f;
+    const b3 = view.getUint8(start + 8) & 0x7f;
+    const b4 = view.getUint8(start + 9) & 0x7f;
+    const flags = view.getUint8(start + 5);
     const hasFooter = (flags & 0x10) !== 0;
     const tagSize = (b1 << 21) | (b2 << 14) | (b3 << 7) | b4;
-    start = Math.min(10 + tagSize + (hasFooter ? 10 : 0), buffer.byteLength);
+    const nextStart = start + 10 + tagSize + (hasFooter ? 10 : 0);
+    if (nextStart <= start || nextStart > buffer.byteLength) {
+      start = buffer.byteLength;
+      break;
+    }
+    start = nextStart;
   }
 
-  // Strip ID3v1 tail (last 128 bytes if starts with "TAG")
+  // Strip trailing ID3v1 (128 bytes starting with "TAG") and APEv2 tags ("APETAGEX")
   let end = buffer.byteLength;
-  if (
-    end >= 128 &&
-    view.getUint8(end - 128) === 0x54 && // T
-    view.getUint8(end - 127) === 0x41 && // A
-    view.getUint8(end - 126) === 0x47    // G
-  ) {
-    end -= 128;
+  let strippedTail = true;
+  while (strippedTail && end > start) {
+    strippedTail = false;
+    if (
+      end - start >= 128 &&
+      view.getUint8(end - 128) === 0x54 && // T
+      view.getUint8(end - 127) === 0x41 && // A
+      view.getUint8(end - 126) === 0x47    // G
+    ) {
+      end -= 128;
+      strippedTail = true;
+      continue;
+    }
+    if (
+      end - start >= 32 &&
+      view.getUint8(end - 32) === 0x41 && // A
+      view.getUint8(end - 31) === 0x50 && // P
+      view.getUint8(end - 30) === 0x45 && // E
+      view.getUint8(end - 29) === 0x54 && // T
+      view.getUint8(end - 28) === 0x41 && // A
+      view.getUint8(end - 27) === 0x47 && // G
+      view.getUint8(end - 26) === 0x45 && // E
+      view.getUint8(end - 25) === 0x58    // X
+    ) {
+      const version = view.getUint32(end - 24, true);
+      const apeSize = view.getUint32(end - 20, true); // includes footer, excludes header
+      const flags = view.getUint32(end - 12, true);
+      const hasHeader = (flags & 0x80000000) !== 0;
+      const totalApeBytes = apeSize + (version === 2000 && hasHeader ? 32 : 0);
+      if (totalApeBytes >= 32 && totalApeBytes <= end - start) {
+        end -= totalApeBytes;
+        strippedTail = true;
+      }
+    }
   }
 
   if (start >= end) return new ArrayBuffer(0);
@@ -764,20 +939,21 @@ function stripMp3Id3(buffer) {
 
 const MP4_CONTAINERS = new Set([
   'moov', 'trak', 'mdia', 'minf', 'stbl', 'dinf', 'edts',
-  'meta', 'ilst', 'moof', 'traf', 'mvex', 'mfra',
+  'moof', 'traf', 'mvex', 'mfra',
 ]);
+const MP4_TIMESTAMP_BOXES = new Set(['mvhd', 'tkhd', 'mdhd']);
 const XMP_UUID = [
   0xbe, 0x7a, 0xcf, 0xcb, 0x97, 0xa9, 0x42, 0xe8,
   0x9c, 0x71, 0x99, 0x94, 0x91, 0xe3, 0xaf, 0xac,
 ];
 
 /**
- * Find user data and XMP boxes at the top level and inside the movie box.
+ * Find user data, meta, XMP UUID boxes, and header timestamps inside MP4/MOV containers.
  * Read only box headers so large media payloads stay in the original File.
  */
 async function collectMp4Metadata(file, start, end, ranges, movie) {
   for (let offset = start; offset < end;) {
-    // Read at most a normal header, extended size, and UUID.
+    // Read at most a normal header, extended size, and UUID / FullBox version+flags.
     const buffer = await readAsArrayBuffer(file.slice(offset, Math.min(offset + 32, end)));
     const bytes = new Uint8Array(buffer);
     const view = new DataView(buffer);
@@ -805,16 +981,21 @@ async function collectMp4Metadata(file, start, end, ranges, movie) {
     }
 
     const boxEnd = offset + size;
-    if (type === 'udta' || (type === 'uuid' && XMP_UUID.every((byte, i) => bytes[headerSize + i] === byte))) {
-      ranges.push({ offset, size });
-    } else if (movie ? type === 'moov' : MP4_CONTAINERS.has(type)) {
-      let childStart = offset + headerSize;
-      // ISO meta starts with zeroed version/flags. QuickTime meta may
-      // start directly with a child atom.
-      if (type === 'meta' && size >= headerSize + 4 && view.getUint32(headerSize) === 0) {
-        childStart += 4;
+    if (
+      type === 'udta' ||
+      type === 'meta' ||
+      (type === 'uuid' && XMP_UUID.every((byte, i) => bytes[headerSize + i] === byte))
+    ) {
+      ranges.push({ offset, size, rawZero: false });
+    } else if (MP4_TIMESTAMP_BOXES.has(type) && size >= headerSize + 12 && bytes.length >= headerSize + 4) {
+      const version = bytes[headerSize];
+      if (version === 0 && size >= headerSize + 12) {
+        ranges.push({ offset: offset + headerSize + 4, size: 8, rawZero: true });
+      } else if (version === 1 && size >= headerSize + 20) {
+        ranges.push({ offset: offset + headerSize + 4, size: 16, rawZero: true });
       }
-      await collectMp4Metadata(file, childStart, boxEnd, ranges);
+    } else if (movie ? type === 'moov' || type === 'moof' : MP4_CONTAINERS.has(type)) {
+      await collectMp4Metadata(file, offset + headerSize, boxEnd, ranges);
     }
     offset = boxEnd;
   }
@@ -831,8 +1012,9 @@ function makeMp4FreeHeader(size) {
 }
 
 /**
- * Replace metadata with zero-filled free boxes of the same size. Keeping
- * every box in place preserves both chunk offsets and fragment indexes.
+ * Replace metadata boxes with zero-filled free boxes of the same size and zero
+ * header creation/modification timestamps in place. Keeping every box in place
+ * preserves both chunk offsets and fragment indexes.
  */
 async function stripMp4Metadata(file) {
   const ranges = [];
@@ -845,12 +1027,17 @@ async function stripMp4Metadata(file) {
   const parts = [];
   let cursor = 0;
   let zeroBlock;
-  for (const { offset, size } of ranges) {
-    const header = makeMp4FreeHeader(size);
+  for (const { offset, size, rawZero } of ranges) {
+    if (offset < cursor) continue;
     if (cursor < offset) parts.push(file.slice(cursor, offset));
-    parts.push(header);
 
-    let padding = size - header.byteLength;
+    let padding = size;
+    if (!rawZero) {
+      const header = makeMp4FreeHeader(size);
+      parts.push(header);
+      padding = size - header.byteLength;
+    }
+
     if (padding > 0) {
       zeroBlock ??= new Blob([new Uint8Array(64 * 1024)]);
       while (padding >= zeroBlock.size) {

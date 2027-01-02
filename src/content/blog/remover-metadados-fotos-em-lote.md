@@ -17,6 +17,7 @@ coverImage: "/images/blog/remover-metadados-em-lote-capa.webp"
 coverWidth: 1376
 coverHeight: 768
 coverAlt: "Diagrama do processo em lote: selecionar várias fotos, remover metadados e conferir as cópias baixadas em um ZIP."
+translationId: "batch-remove-photo-metadata"
 relatedPosts: ["como-ver-metadados-de-uma-foto", "o-que-sao-metadados-exif-guia-completo"]
 ---
 

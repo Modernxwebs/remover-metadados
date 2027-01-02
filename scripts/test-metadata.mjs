@@ -81,16 +81,32 @@ if (process.env.DEBUG_BROWSER === '1') page.on('console', message => {
   if (['warn', 'error'].includes(message.type())) console.error(message.text().slice(0, 1200));
 });
 
-async function clean(input, format = 'original') {
+async function clean(input, format = 'original', lang = 'pt-BR') {
   const bytes = [...await readFile(input)];
-  const result = await page.evaluate(async ({ bytes, name, format }) => {
+  const result = await page.evaluate(async ({ bytes, name, format, lang }) => {
     const { removeMetadata } = await import('/src/scripts/metadataRemover.js');
-    const result = await removeMetadata(new File([new Uint8Array(bytes)], name), undefined, { format });
+    const result = await removeMetadata(new File([new Uint8Array(bytes)], name), undefined, { format, lang });
     return { name: result.filename, mime: result.blob.type, bytes: [...new Uint8Array(await result.blob.arrayBuffer())] };
-  }, { bytes, name: path.basename(input), format });
-  const output = path.join(dir, `out-${format}-${result.name}`);
+  }, { bytes, name: path.basename(input), format, lang });
+  const output = path.join(dir, `out-${format}-${lang}-${result.name}`);
   await writeFile(output, Buffer.from(result.bytes));
   return { output, name: result.name, mime: result.mime };
+}
+
+async function inspect(input, lang = 'en') {
+  const bytes = [...await readFile(input)];
+  return page.evaluate(async ({ bytes, name, lang }) => {
+    const { inspectFileMetadata } = await import('/src/scripts/metadataViewer.js');
+    const r = await inspectFileMetadata(new File([new Uint8Array(bytes)], name), lang);
+    return {
+      isImage: r.isImage,
+      gps: r.gps,
+      camera: r.camera,
+      documentInfo: r.documentInfo,
+      mediaInfo: r.mediaInfo,
+      assessment: r.assessment,
+    };
+  }, { bytes, name: path.basename(input), lang });
 }
 const selectedTags = tags => Object.fromEntries(Object.entries(tags).filter(([key]) => /:(Artist|GPSLatitude|GPSLongitude|Comment|Title|Author|Creator|Producer|Subject|Keywords)$/.test(key)));
 function pngChunks(buffer, type) {
@@ -147,6 +163,46 @@ try {
     const result = await clean(fixtures.find(f => f.ext === 'png').input, format);
     check(`PNG → ${format}: personal tags absent`, () => assert.equal(Object.keys(selectedTags(metadata(result.output))).length, 0));
   }
+  // Verify EN locale filename for multi-format ZIP download
+  const allEn = await clean(fixtures.find(f => f.ext === 'png').input, 'all', 'en');
+  check('PNG → all (en): English ZIP filename', () => assert.equal(allEn.name, 'fixture-all-formats.zip'));
+
+  // SVG comments, child editor attributes, preserved xlink:href, malformed rejection, and viewer detection
+  const svgRichInput = path.join(dir, 'rich.svg');
+  const svgRich = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="10" height="10"><!-- SECRET SVG COMMENT --><metadata><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator>Alice Secret</dc:creator></rdf:RDF></metadata><defs><rect id="r" width="5" height="5"/></defs><use xlink:href="#r" inkscape:label="SecretLayer"/></svg>';
+  await writeFile(svgRichInput, svgRich);
+  const svgRichInspected = await inspect(svgRichInput, 'en');
+  check('SVG viewer: detects embedded metadata/author/comments', () => {
+    assert.equal(svgRichInspected.assessment.level, 'warning');
+    assert.equal(svgRichInspected.documentInfo.Author, 'Alice Secret');
+  });
+  const svgRichOut = await clean(svgRichInput);
+  const svgRichOutText = await readFile(svgRichOut.output, 'utf8');
+  check('SVG: comments and child editor attrs stripped while xlink:href stays valid', () => {
+    assert.ok(!svgRichOutText.includes('SECRET SVG COMMENT'));
+    assert.ok(!svgRichOutText.includes('SecretLayer'));
+    assert.ok(!svgRichOutText.includes('Alice Secret'));
+    assert.ok(svgRichOutText.includes('xlink:href'));
+    assert.ok(svgRichOutText.includes('xmlns:xlink'));
+  });
+  const svgBrokenInput = path.join(dir, 'broken.svg');
+  await writeFile(svgBrokenInput, '<svg><unclosed');
+  await assert.rejects(clean(svgBrokenInput), /malformed SVG/i);
+  checks.push('SVG: malformed XML rejected instead of emitting parsererror');
+
+  // AVIF viewer and GPS altitude 0 m preservation
+  const avifInspected = await inspect(fixtures.find(f => f.ext === 'avif').input, 'en');
+  check('AVIF viewer: detects GPS and author metadata', () => {
+    assert.equal(avifInspected.isImage, true);
+    assert.equal(avifInspected.assessment.level, 'danger');
+    assert.ok(avifInspected.gps);
+  });
+  const jpgAlt0Input = path.join(dir, 'alt0.jpg');
+  await image().jpeg().toFile(jpgAlt0Input);
+  exif('-overwrite_original', '-GPSLatitude=10', '-GPSLatitudeRef=N', '-GPSLongitude=20', '-GPSLongitudeRef=E', '-GPSAltitude=0', '-GPSAltitudeRef=Above Sea Level', jpgAlt0Input);
+  const jpgAlt0Inspected = await inspect(jpgAlt0Input, 'en');
+  check('JPEG viewer: preserves GPS altitude 0 m', () => assert.equal(jpgAlt0Inspected.gps?.altitude, 0));
+
   for (const ext of ['gif', 'tiff']) {
     const input = path.join(dir, `animated.${ext}`);
     await sharp(Buffer.concat([pixels, Buffer.from(pixels.map(n => 255 - n))]), {
@@ -163,27 +219,59 @@ try {
   const opaqueResult = await clean(transparent, 'jpg');
   const rgb = await sharp(opaqueResult.output).raw().toBuffer();
   check('JPEG conversion composites transparency on white', () => assert.ok(rgb.every(value => value >= 254)));
-  // Exercise Office package properties and independently inspect the resulting ZIP.
+  // Exercise Office package properties, dangling reference cleanup, ODF mimetype STORE, and viewer XML safety.
   for (const ext of ['docx', 'xlsx', 'pptx', 'odt', 'ods', 'odp']) {
     const zip = new JSZip();
-    zip.file('docProps/core.xml', '<core>Audit Test Author</core>');
-    zip.file('docProps/app.xml', '<app>Audit Test Company</app>');
+    const isOdf = ['odt', 'ods', 'odp'].includes(ext);
+    if (isOdf) zip.file('mimetype', `application/vnd.oasis.opendocument.text`, { compression: 'STORE' });
+    zip.file('[Content_Types].xml', '<Types><Override PartName="/docProps/custom.xml" ContentType="application/xml"/></Types>');
+    zip.file('_rels/.rels', '<Relationships><Relationship Id="rId3" Target="docProps/custom.xml"/><Relationship Id="rId4" Target="docProps/thumbnail.png"/></Relationships>');
+    zip.file('docProps/core.xml', '<cp:coreProperties xmlns:cp="urn:cp" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title/><dc:creator>Audit &amp; Test Author</dc:creator><dc:title>LaterTitle</dc:title></cp:coreProperties>');
+    zip.file('docProps/app.xml', '<app><Company>Audit Test Company</Company></app>');
     zip.file('docProps/custom.xml', '<custom>Audit Test Secret</custom>');
     zip.file('docProps/thumbnail.png', 'Audit Test Thumbnail');
-    zip.file('meta.xml', '<meta>Audit Test Author</meta>');
+    zip.file('meta.xml', '<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" office:version="1.3"><office:meta>Audit Test Author</office:meta></office:document-meta>');
+    zip.file('META-INF/manifest.xml', '<manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"><manifest:file-entry manifest:full-path="Thumbnails/thumbnail.png"/></manifest>');
+    zip.file('Thumbnails/thumbnail.png', 'Audit ODF Thumbnail');
     zip.file('word/comments.xml', '<comment>Audit Test Comment</comment>');
     const input = path.join(dir, `fixture.${ext}`);
     await writeFile(input, await zip.generateAsync({ type: 'nodebuffer' }));
+    if (ext === 'docx') {
+      const docxInspected = await inspect(input, 'en');
+      check('DOCX viewer: decodes XML entities and handles self-closing tags', () => {
+        assert.equal(docxInspected.documentInfo['Original Author'], 'Audit & Test Author');
+        assert.ok(!docxInspected.documentInfo.Title);
+        assert.ok(docxInspected.documentInfo['Custom Properties']);
+      });
+    }
     const result = await clean(input);
-    const outputZip = await JSZip.loadAsync(await readFile(result.output));
-    check(`${ext}: document properties cleared`, () => assert.equal(outputZip.file('docProps/custom.xml'), null));
+    const outBuf = await readFile(result.output);
+    const outputZip = await JSZip.loadAsync(outBuf);
+    check(`${ext}: document properties cleared and dangling refs pruned`, () => {
+      assert.equal(outputZip.file('docProps/custom.xml'), null);
+      assert.equal(outputZip.file('docProps/thumbnail.png'), null);
+      assert.equal(outputZip.file('Thumbnails/thumbnail.png'), null);
+    });
+    assert.ok(!(await outputZip.file('_rels/.rels').async('string')).includes('docProps/custom.xml'));
+    assert.ok(!(await outputZip.file('[Content_Types].xml').async('string')).includes('docProps/custom.xml'));
+    assert.ok(!(await outputZip.file('META-INF/manifest.xml').async('string')).includes('Thumbnails/thumbnail.png'));
     for (const name of ['docProps/core.xml', 'docProps/app.xml', 'meta.xml']) {
-      assert.ok(!(await outputZip.file(name).async('string')).includes('Audit Test'));
+      assert.ok(!(await outputZip.file(name).async('string')).includes('Audit'));
+    }
+    if (isOdf) {
+      const firstNameLen = outBuf.readUInt16LE(26);
+      const firstName = outBuf.subarray(30, 30 + firstNameLen).toString('utf8');
+      const firstMethod = outBuf.readUInt16LE(8);
+      check(`${ext}: mimetype stays first and uncompressed (STORE)`, () => {
+        assert.equal(firstName, 'mimetype');
+        assert.equal(firstMethod, 0);
+      });
+      assert.ok((await outputZip.file('meta.xml').async('string')).includes('office:version="1.3"'));
     }
     assert.ok((await outputZip.file('word/comments.xml').async('string')).includes('Audit Test Comment'));
-    rows.push({ format: ext, output: ext, verified: 'Synthetic package properties cleared; comment entry retained. Not a full document compatibility test.' });
+    rows.push({ format: ext, output: ext, verified: 'Synthetic package properties cleared, dangling refs pruned; ODF mimetype stored first. Comment entry retained.' });
   }
-  // PDF standard fields versus custom properties and detached XMP bytes.
+  // PDF standard fields, CreationDate/ModDate removal, page-level Metadata/PieceInfo detach, and viewer XMP/custom detection.
   const pdf = await PDFDocument.create();
   const pdfPage = pdf.addPage();
   const pdfField = pdf.getForm().createTextField('reference');
@@ -191,20 +279,37 @@ try {
   pdfField.addToPage(pdfPage);
   pdf.setAuthor('Audit Test Author');
   pdf.setTitle('Audit Test Title');
+  pdf.setCreationDate(new Date('2025-05-01T12:00:00Z'));
+  pdf.setModificationDate(new Date('2025-05-02T12:00:00Z'));
   const info = pdf.context.lookup(pdf.context.trailerInfo.Info);
   info.set(PDFName.of('CustomSecret'), PDFString.of('Audit Test Custom Secret'));
   const xmp = pdf.context.stream('<x:xmpmeta xmlns:x="adobe:ns:meta/">Audit Test XMP Author</x:xmpmeta>', { Type: 'Metadata', Subtype: 'XML' });
   pdf.catalog.set(PDFName.of('Metadata'), pdf.context.register(xmp));
+  const pageXmp = pdf.context.stream('<x:xmpmeta xmlns:x="adobe:ns:meta/">Page Metadata</x:xmpmeta>', { Type: 'Metadata', Subtype: 'XML' });
+  pdfPage.node.set(PDFName.of('Metadata'), pdf.context.register(pageXmp));
   const pdfInput = path.join(dir, 'fixture.pdf'); await writeFile(pdfInput, await pdf.save());
+  const pdfInspected = await inspect(pdfInput, 'en');
+  check('PDF viewer: detects XMP stream, page metadata, and custom Info', () => {
+    assert.equal(pdfInspected.assessment.level, 'warning');
+    assert.ok(pdfInspected.documentInfo['XMP Metadata Stream']);
+    assert.ok(pdfInspected.documentInfo['Page-Level Metadata / PieceInfo']);
+    assert.equal(pdfInspected.documentInfo['Custom Info: CustomSecret'], 'Audit Test Custom Secret');
+  });
   const pdfOut = await clean(pdfInput);
   const pdfTags = metadata(pdfOut.output);
   const reopenedPdf = await PDFDocument.load(await readFile(pdfOut.output));
   check('PDF: cleaned PDF reopens with page and form value intact', () => {
     assert.equal(reopenedPdf.getPageCount(), 1);
     assert.equal(reopenedPdf.getForm().getTextField('reference').getText(), 'Ref-103');
+    assert.equal(reopenedPdf.getPages()[0].node.get(PDFName.of('Metadata')), undefined);
   });
-  check('PDF: standard author and title cleared', () => { assert.ok(!pdfTags['PDF:Author']); assert.ok(!pdfTags['PDF:Title']); });
-  rows.push({ format: 'pdf', output: 'pdf', before: selectedTags(metadata(pdfInput)), after: selectedTags(pdfTags), customSecretRemains: pdfTags['PDF:CustomSecret'] === 'Audit Test Custom Secret', detachedXmpBytesRemain: (await readFile(pdfOut.output)).includes(Buffer.from('Audit Test XMP Author')) });
+  check('PDF: standard author, title, and dates cleared', () => {
+    assert.ok(!pdfTags['PDF:Author']);
+    assert.ok(!pdfTags['PDF:Title']);
+    assert.ok(!pdfTags['PDF:CreateDate']);
+    assert.ok(!pdfTags['PDF:ModifyDate']);
+  });
+  rows.push({ format: 'pdf', output: 'pdf', before: selectedTags(metadata(pdfInput)), after: selectedTags(pdfTags), createDateRemoved: !pdfTags['PDF:CreateDate'], modifyDateRemoved: !pdfTags['PDF:ModifyDate'], customSecretRemains: pdfTags['PDF:CustomSecret'] === 'Audit Test Custom Secret', detachedXmpBytesRemain: (await readFile(pdfOut.output)).includes(Buffer.from('Audit Test XMP Author')) });
 
   // Model the encryption trailer that must block the rewrite before serialization.
   const protectedPdf = await PDFDocument.create();
@@ -214,15 +319,60 @@ try {
   await writeFile(protectedPdfInput, await protectedPdf.save());
   await assert.rejects(clean(protectedPdfInput), /PDF_ENCRYPTED/);
   checks.push('PDF: encryption trailer blocks cleaning and produces no download');
-  // ID3 envelope around synthetic audio bytes: not an audio playback test.
+  // ID3 envelope (stacked ID3v2 + ID3v1 + APEv2) around synthetic audio bytes, plus COMM parsing.
   const audio = Buffer.from([0xff, 0xfb, 0x90, 0x64, 1, 2, 3, 4]);
-  const id3 = Buffer.from([73, 68, 51, 3, 0, 0, 0, 0, 0, 0]);
-  const tail = Buffer.alloc(128); tail.write('TAGAudit Test Artist');
-  const mp3Input = path.join(dir, 'fixture.mp3'); await writeFile(mp3Input, Buffer.concat([id3, audio, tail]));
+  const commPayload = Buffer.concat([Buffer.from([0x03]), Buffer.from('eng'), Buffer.from('desc\0'), Buffer.from('Real comment')]);
+  const commHeader = Buffer.alloc(10); commHeader.write('COMM', 0, 'ascii'); commHeader.writeUInt32BE(commPayload.length, 4);
+  const id3 = Buffer.concat([Buffer.from([73, 68, 51, 4, 0, 0, 0, 0, 0, 10 + commPayload.length]), commHeader, commPayload]);
+  const id3Second = Buffer.from([73, 68, 51, 3, 0, 0, 0, 0, 0, 0]);
+  const ape = Buffer.alloc(32); ape.write('APETAGEX', 0, 'ascii'); ape.writeUInt32LE(2000, 8); ape.writeUInt32LE(32, 12);
+  const tail = Buffer.alloc(128); tail.write('TAG', 0, 'ascii'); tail.write('Audit Test Title', 3, 'ascii'); tail.write('Audit Test Artist', 33, 'ascii');
+  const mp3Input = path.join(dir, 'fixture.mp3'); await writeFile(mp3Input, Buffer.concat([id3, id3Second, audio, ape, tail]));
+  const mp3Inspected = await inspect(mp3Input, 'en');
+  check('MP3 viewer: strips COMM language/description prefix and reads ID3v1 fallback', () => {
+    assert.equal(mp3Inspected.mediaInfo.Comment, 'Real comment');
+    assert.equal(mp3Inspected.mediaInfo.Title, 'Audit Test Title');
+    assert.equal(mp3Inspected.mediaInfo.Artist, 'Audit Test Artist');
+  });
   const mp3Out = await clean(mp3Input);
   const mp3Bytes = await readFile(mp3Out.output);
-  check('MP3: ID3v1/v2 envelopes removed; audio bytes preserved', () => assert.deepEqual(mp3Bytes, audio));
-  rows.push({ format: 'mp3', output: 'mp3', verified: 'Synthetic ID3v1/v2 envelopes removed; enclosed bytes unchanged. Other tag families and playback not checked.' });
+  check('MP3: stacked ID3v2, ID3v1, and APEv2 envelopes removed; audio bytes preserved', () => assert.deepEqual(mp3Bytes, audio));
+  rows.push({ format: 'mp3', output: 'mp3', verified: 'Synthetic stacked ID3v2, ID3v1 and APEv2 envelopes removed; enclosed bytes unchanged. Other tag families and playback not checked.' });
+
+  // Uninspected format must not report Clean
+  const webmInput = path.join(dir, 'fixture.webm');
+  await writeFile(webmInput, Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
+  const webmInspected = await inspect(webmInput, 'en');
+  check('Viewer: uninspected format reports uninspected instead of clean', () => assert.equal(webmInspected.assessment.level, 'uninspected'));
+
+  // Synthetic QuickTime MOV with moov/meta (keys + ilst) GPS & mvhd timestamp
+  const qtFtyp = mp4Box('ftyp', Buffer.from('qt  '), Buffer.alloc(4), Buffer.from('qt  '));
+  const qtMvhd = mp4Box('mvhd', Buffer.alloc(100));
+  qtMvhd.writeUInt32BE(0xe6000000, 12);
+  const qtHdlr = mp4Box('hdlr', Buffer.alloc(4), Buffer.alloc(4), Buffer.from('mdta'), Buffer.alloc(12));
+  const qtKeyName = Buffer.from('com.apple.quicktime.location.ISO6709');
+  const qtKeyEntry = Buffer.concat([Buffer.alloc(4), Buffer.from('mdta'), qtKeyName]);
+  qtKeyEntry.writeUInt32BE(qtKeyEntry.length, 0);
+  const qtKeys = mp4Box('keys', Buffer.alloc(4), Buffer.from([0, 0, 0, 1]), qtKeyEntry);
+  const qtData = mp4Box('data', Buffer.from([0, 0, 0, 1, 0, 0, 0, 0]), Buffer.from('+37.7749-122.4194+010.0/'));
+  const qtItem = mp4Box('\x00\x00\x00\x01', qtData);
+  const qtMeta = mp4Box('meta', qtHdlr, qtKeys, mp4Box('ilst', qtItem));
+  const qtInput = path.join(dir, 'quicktime-gps.mov');
+  await writeFile(qtInput, Buffer.concat([qtFtyp, mp4Box('moov', qtMvhd, qtMeta), mp4Box('mdat', Buffer.from('Synthetic video'))]));
+  const qtInspected = await inspect(qtInput, 'en');
+  check('MOV viewer: detects QuickTime meta ISO6709 GPS and altitude', () => {
+    assert.equal(qtInspected.assessment.level, 'danger');
+    assert.equal(qtInspected.gps?.latitude, 37.7749);
+    assert.equal(qtInspected.gps?.longitude, -122.4194);
+    assert.equal(qtInspected.gps?.altitude, 10);
+  });
+  const qtOut = await clean(qtInput);
+  const qtOutBytes = await readFile(qtOut.output);
+  check('MOV: moov/meta GPS erased and mvhd timestamp zeroed', () => {
+    assert.ok(!qtOutBytes.includes(Buffer.from('+37.7749-122.4194')));
+    assert.ok(!qtOutBytes.includes(qtKeyName));
+    assert.ok(!qtOutBytes.includes(Buffer.from([0xe6, 0x00, 0x00, 0x00])));
+  });
 
   // Synthetic fast-start layout with metadata inside and outside the movie box.
   const ftyp = mp4Box('ftyp', Buffer.from('isom'), Buffer.alloc(4), Buffer.from('isom'));

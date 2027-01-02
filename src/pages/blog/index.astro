@@ -441,6 +441,11 @@ const blogSchema = {
       }
     });
 
+    if (featuredWrap) {
+      const featuredCard = featuredWrap.querySelector('[data-post-card]') as HTMLElement | null;
+      featuredWrap.style.display = featuredCard && featuredCard.style.display === 'none' ? 'none' : '';
+    }
+
     if (noResultsMsg) {
       noResultsMsg.style.display = visibleCount === 0 ? 'flex' : 'none';
     }

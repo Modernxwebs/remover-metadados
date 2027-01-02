@@ -5,7 +5,7 @@
 export const faqs = [
   {
     q: "O que é um removedor de metadados e como ele funciona?",
-    a: "Um removedor de metadados é uma ferramenta que analisa a estrutura binária dos seus arquivos e elimina cabeçalhos ocultos de informações extras (como EXIF, XMP, IPTC e propriedades de autoria). Nosso sistema faz tudo no próprio navegador via JavaScript, o que significa que o conteúdo dos arquivos não é enviado para processamento remoto. O site usa analytics e fontes externas; mapas são opcionais.",
+    a: "Um removedor de metadados é uma ferramenta que analisa a estrutura binária dos seus arquivos e elimina cabeçalhos ocultos de informações extras (como EXIF, XMP, IPTC e propriedades de autoria). Nosso sistema faz tudo no próprio navegador via JavaScript, o que significa que o conteúdo dos arquivos não é enviado para processamento remoto. O site usa fontes externas e pode usar analytics quando configurado; mapas são opcionais.",
   },
   {
     q: "Como remover metadados de fotos no celular (Android e iPhone) ou PC?",
@@ -17,11 +17,11 @@ export const faqs = [
   },
   {
     q: "Como retirar metadados de vários arquivos em lote?",
-    a: "Você pode selecionar dezenas de arquivos simultaneamente na área de seleção. Nosso removedor de metadados processa cada arquivo em paralelo direto na memória do seu navegador. Ao final, você pode baixar cada item individualmente ou clicar em 'Baixar todos (.zip)' para salvar tudo em um único arquivo compactado e limpo.",
+    a: "Você pode selecionar dezenas de arquivos simultaneamente na área de seleção. Nosso removedor de metadados processa cada arquivo em sequência direto na memória do seu navegador para evitar picos de uso de memória. Ao final, você pode baixar cada item individualmente ou clicar em 'Baixar todos (.zip)' para salvar tudo em um único arquivo compactado e limpo.",
   },
   {
     q: "É seguro usar este removedor de metadados para documentos confidenciais?",
-    a: "Os arquivos são processados no seu dispositivo sem upload. Isso não garante anonimização completa: comentários, alterações controladas, anexos e dados visíveis podem permanecer em documentos. O site usa Google Analytics e Google Fonts; mapas externos só recebem coordenadas após sua escolha. Confira a política de privacidade e os testes por formato antes de compartilhar documentos confidenciais.",
+    a: "Os arquivos são processados no seu dispositivo sem upload. Isso não garante anonimização completa: comentários, alterações controladas, anexos e dados visíveis podem permanecer em documentos. O site usa Google Fonts e pode usar Google Analytics quando configurado; mapas externos só recebem coordenadas após sua escolha. Confira a política de privacidade e os testes por formato antes de compartilhar documentos confidenciais.",
   },
   {
     q: "Quais são os metadados mais perigosos que devo apagar antes de compartilhar?",
